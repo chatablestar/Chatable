@@ -9,11 +9,11 @@ body{font-family:sans-serif;background:linear-gradient(180deg,#1a1a2e,#111);colo
 h1{margin:8px 0;font-size:34px}
 #status{display:inline-block;padding:10px 22px;border-radius:999px;background:#333;font-size:19px;font-weight:bold;margin:10px 0}
 #status.mine{background:#ffe135;color:#111}
-#board{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;max-width:430px;margin:14px auto;background:#1555c0;padding:14px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.cell{aspect-ratio:1;background:#0d2b57;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;box-shadow:inset 0 4px 8px rgba(0,0,0,.6)}
-.cell span{animation:drop .35s ease-in}
+#board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:min(430px,100%);margin:14px auto;background:#1555c0;padding:12px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.cell{aspect-ratio:1;min-width:0;overflow:hidden;background:#0d2b57;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,6.5vw,34px);cursor:pointer;box-shadow:inset 0 4px 8px rgba(0,0,0,.6)}
+.cell span.new{animation:drop .35s ease-in}
 @keyframes drop{from{transform:translateY(-260px)}to{transform:translateY(0)}}
-.colbtn{font-size:22px;background:transparent;color:#ffe135;border:0;padding:2px 0;cursor:pointer}
+.colbtn{font-size:18px;min-width:0;background:transparent;color:#ffe135;border:0;padding:2px 0;cursor:pointer}
 button.big{padding:15px 30px;font-size:19px;font-weight:bold;border-radius:999px;border:0;background:#ffe135;color:#111;cursor:pointer;margin:8px}
 a{color:#aaa}
 </style></head><body>
@@ -24,7 +24,7 @@ a{color:#aaa}
 <button class="big" id="next" style="display:none" onclick="nextGame()">Next player</button>
 <p><a href="index.html">Back to chat</a></p>
 <script>
-let db,me,room,moves=[],lock=false;
+let db,me,room,moves=[],lock=false,shown=0;
 const $=id=>document.getElementById(id);
 async function start(){
   if(!localStorage.age18){if(confirm('18+ only. Are you 18 or older?'))localStorage.age18=1;else return;}
@@ -48,8 +48,9 @@ async function loadMoves(){
 }
 function boardState(){
   const b=Array.from({length:6},()=>Array(7).fill(null));
-  moves.forEach((m,i)=>{for(let r=5;r>=0;r--){if(!b[r][m.col]){b[r][m.col]=i%2;break;}}});
-  return b;
+  const pos=Array.from({length:6},()=>Array(7).fill(-1));
+  moves.forEach((m,i)=>{for(let r=5;r>=0;r--){if(b[r][m.col]===null){b[r][m.col]=i%2;pos[r][m.col]=i;break;}}});
+  return {b,pos};
 }
 function winner(b){
   const dirs=[[0,1],[1,0],[1,1],[1,-1]];
@@ -61,7 +62,7 @@ function winner(b){
   return null;
 }
 function draw(){
-  const b=boardState(), w=winner(b);
+  const {b,pos}=boardState(), w=winner(b);
   const myPiece=me===room.user_a?0:1;
   const turnPiece=moves.length%2;
   const myTurn=turnPiece===myPiece;
@@ -70,16 +71,20 @@ function draw(){
     : moves.length===42 ? "It's a draw!"
     : (myTurn?'Your turn ':'Their turn ')+(turnPiece===0?'🍋':'❤️');
   s.className = (myTurn && w===null) ? 'mine' : '';
+  const newest = moves.length>shown ? moves.length-1 : -1;
+  shown = moves.length;
   let h='';
   for(let c=0;c<7;c++)h+='<button class="colbtn" onclick="drop('+c+')">⬇️</button>';
-  for(let r=0;r<6;r++)for(let c=0;c<7;c++)
-    h+='<div class="cell" onclick="drop('+c+')">'+(b[r][c]===0?'<span>🍋</span>':b[r][c]===1?'<span>❤️</span>':'')+'</div>';
+  for(let r=0;r<6;r++)for(let c=0;c<7;c++){
+    const cls = pos[r][c]===newest ? ' class="new"' : '';
+    h+='<div class="cell" onclick="drop('+c+')">'+(b[r][c]===0?'<span'+cls+'>🍋</span>':b[r][c]===1?'<span'+cls+'>❤️</span>':'')+'</div>';
+  }
   $('board').innerHTML=h;
 }
 async function drop(col){
   if(lock)return; lock=true;
   await loadMoves();
-  const b=boardState();
+  const {b}=boardState();
   const myPiece=me===room.user_a?0:1;
   if(winner(b)===null && b[0][col]===null && moves.length%2===myPiece){
     await db.from('game_moves').insert({room_id:room.id,player:me,col:col});
