@@ -15,6 +15,7 @@ h1{margin:4px 0;font-size:clamp(32px,7vw,54px)}h2{font-size:clamp(25px,5vw,36px)
 button{cursor:pointer;border:none;border-radius:18px;color:#3a2e00}
 .gameBtn{background:#fff;border:2px solid #ffd93d;padding:15px 8px;font-size:16px;font-weight:800;box-shadow:0 6px 18px rgba(212,160,0,.18)}
 .gameBtn small{display:block;font-size:12px;color:#9a8a4f;margin-top:4px}
+.gameBtn:last-child{grid-column:span 2}
 .screen{display:none;max-width:440px;margin:0 auto}
 .back{background:#fff;border:2px solid #ffe066;color:#8a6d00;font-weight:800;padding:9px 18px;border-radius:999px}
 .status{font-size:20px;font-weight:800;min-height:52px;margin:12px 0 4px;line-height:1.35}
@@ -46,8 +47,30 @@ button{cursor:pointer;border:none;border-radius:18px;color:#3a2e00}
 #letters button:disabled{opacity:.3}
 input{font-size:20px;padding:13px;border:2px solid #ffd93d;border-radius:14px;width:100%;text-align:center;text-transform:uppercase}
 #court{width:100%;display:block;border-radius:20px;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.15);touch-action:none}
+#sudboard{display:grid;grid-template-columns:repeat(9,1fr);background:#fff;border:3px solid #3a2e00;border-radius:12px;overflow:hidden}
+.sud{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5.5vw,28px);border-right:1px solid #e5d9a0;border-bottom:1px solid #e5d9a0;color:#2563eb;cursor:pointer;background:#fff}
+.sud.given{color:#3a2e00;font-weight:800;background:#fff8d6}
+.sud.wrong{color:#e63946}
+.sud.sel{background:#ffe066}
+.sud.same{background:#fff3b0}
+.sud.br{border-right:3px solid #3a2e00}.sud.bb{border-bottom:3px solid #3a2e00}
+#numpad{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-top:12px}
+#numpad button{background:#fff;border:2px solid #ffd93d;padding:12px 0;font-size:20px;font-weight:800;border-radius:12px}
+.sudBtns{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.sudBtns button{background:#fff;border:2px solid #ffd93d;padding:11px 18px;font-weight:800;border-radius:999px}
+.reactZone{width:100%;height:190px;font-size:64px;font-weight:800;border-radius:24px}
+#reactTop{background:#ffb3c1;transform:rotate(180deg)}
+#reactBottom{background:#ffe066}
+#reactMid{font-size:34px;font-weight:800;padding:26px 10px;min-height:104px;display:flex;align-items:center;justify-content:center}
+#chkboard{display:grid;grid-template-columns:repeat(8,1fr);border:3px solid #8a6d00;border-radius:14px;overflow:hidden}
+.chk{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,7vw,38px);position:relative;cursor:pointer}
+.chk.light{background:#fff3d6}.chk.dark{background:#d9a05b}
+.chk.sel{box-shadow:inset 0 0 0 4px #ffd93d}
+.chk.dest:after{content:'';width:26%;height:26%;border-radius:50%;background:rgba(58,46,0,.45);position:absolute}
+.piece{width:82%;height:82%;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:0 3px 6px rgba(0,0,0,.25)}
+.piece.king{box-shadow:0 0 0 4px gold,0 3px 6px rgba(0,0,0,.25)}
 @media(min-width:700px){.menu{max-width:760px}.gameBtn{padding:24px 14px;font-size:20px}.screen{max-width:560px}}
-@media(min-width:1000px){.menu{grid-template-columns:repeat(4,1fr);max-width:1050px}}
+@media(min-width:1000px){.menu{grid-template-columns:repeat(3,1fr);max-width:1050px}.gameBtn:last-child{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -63,6 +86,9 @@ input{font-size:20px;padding:13px;border:2px solid #ffd93d;border-radius:14px;wi
 <button class="gameBtn" onclick="show('simon')">🎵 Simon<small>Copy it, then add one</small></button>
 <button class="gameBtn" onclick="show('word')">🔤 Word Guess<small>Set a secret word</small></button>
 <button class="gameBtn" onclick="show('tennis')">🎾 Tennis Rally<small>Both play at once, first to 7</small></button>
+<button class="gameBtn" onclick="show('sudoku')">🔢 Sudoku<small>1 or 2 players, with hints</small></button>
+<button class="gameBtn" onclick="show('reaction')">⚡ Reaction Duel<small>Fastest finger, first to 5</small></button>
+<button class="gameBtn" onclick="show('checkers')">♟️ Checkers<small>Jump, capture, become king</small></button>
 </div>
 <button class="reset" onclick="resetTally()">Reset all scores</button>
 <p class="foot">No accounts. No strangers.<br>Just you and someone you love.</p>
@@ -117,8 +143,37 @@ input{font-size:20px;padding:13px;border:2px solid #ffd93d;border-radius:14px;wi
 <h2>🎾 Tennis Rally</h2><div class="status" id="tenniss"></div><p class="tally" data-game="tennis"></p>
 <canvas id="court" width="360" height="520"></canvas>
 <button class="reset" onclick="startTennis()">Start match</button></div>
+<div id="sudoku" class="screen"><button class="back" onclick="show('home')">← All games</button>
+<h2>🔢 Sudoku</h2>
+<div class="opts">
+<button class="opt modeBtn" onclick="setSudMode(1,this)">1 Player</button>
+<button class="opt modeBtn on" onclick="setSudMode(2,this)">2 Players</button>
+</div>
+<div class="opts">
+<button class="opt diffBtn on" onclick="setSudDiff(36,this)">Easy</button>
+<button class="opt diffBtn" onclick="setSudDiff(46,this)">Medium</button>
+<button class="opt diffBtn" onclick="setSudDiff(54,this)">Hard</button>
+</div>
+<div class="status" id="suds"></div><p class="tally" data-game="sudoku"></p>
+<div id="sudboard"></div>
+<div id="numpad"></div>
+<div class="sudBtns">
+<button onclick="eraseSud()">⌫ Erase</button>
+<button onclick="hintSud()">💡 Hint</button>
+</div>
+<button class="reset" onclick="newSudoku()">New puzzle</button></div>
+<div id="reaction" class="screen"><button class="back" onclick="show('home')">← All games</button>
+<h2>⚡ Reaction Duel</h2><div class="status" id="reacts"></div><p class="tally" data-game="reaction"></p>
+<button class="reactZone" id="reactTop" onclick="tapReact('❤️')">❤️</button>
+<div id="reactMid">Press Start 👇</div>
+<button class="reactZone" id="reactBottom" onclick="tapReact('🍋')">🍋</button>
+<button class="reset" onclick="startReaction()">Start match</button></div>
+<div id="checkers" class="screen"><button class="back" onclick="show('home')">← All games</button>
+<h2>♟️ Checkers</h2><div class="status" id="chks"></div><p class="tally" data-game="checkers"></p>
+<div id="chkboard"></div>
+<button class="reset" onclick="resetCheckers()">Play again</button></div>
 <script>
-function show(id){if(id!='tennis')stopTennis();document.querySelectorAll('#home,.screen').forEach(e=>e.style.display='none');document.getElementById(id).style.display='block';scrollTo(0,0);if(id=='tennis')drawCourt()}
+function show(id){if(id!='tennis')stopTennis();if(id!='reaction')stopReaction();document.querySelectorAll('#home,.screen').forEach(e=>e.style.display='none');document.getElementById(id).style.display='block';scrollTo(0,0);if(id=='tennis')drawCourt()}
 const other=p=>p=='🍋'?'❤️':'🍋';
 let tally;
 try{tally=JSON.parse(localStorage.getItem('lemonTally'))||{}}catch(e){tally={}}
@@ -146,7 +201,7 @@ function resetTTT(){t=Array(9).fill('');tTurn='🍋';tOver=false;drawTTT()}
 function drawTTT(m){tttboard.innerHTML='';t.forEach((v,i)=>{let d=document.createElement('div');d.className='ttt';d.textContent=v;d.onclick=()=>tapTTT(i);tttboard.appendChild(d)});ttts.textContent=m||tTurn+"'s turn"}
 function tapTTT(i){if(tOver||t[i])return;t[i]=tTurn;let L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];if(L.some(l=>l.every(x=>t[x]==tTurn))){tOver=true;record('ttt',tTurn);drawTTT(tTurn+' wins! 🎉')}else if(t.every(x=>x)){tOver=true;record('ttt','draw');drawTTT("It's a draw! 🤝")}else{tTurn=other(tTurn);drawTTT()}}
 let cards,memOpen,mTurn,score,lock,pairs=8;
-function setMem(p,btn){pairs=p;document.querySelectorAll('.opt').forEach(b=>b.classList.remove('on'));btn.classList.add('on');resetMem()}
+function setMem(p,btn){pairs=p;document.querySelectorAll('#mem .opt').forEach(b=>b.classList.remove('on'));btn.classList.add('on');resetMem()}
 function resetMem(){let p=['🍓','🍇','🍊','🍎','🍐','🍒','🥝','🍍','🍑','🍉','🥭','🍌','🫐','🍈','🥥','🍏','🍋','🌰'].slice(0,pairs);cards=[...p,...p].sort(()=>Math.random()-.5).map(x=>({p:x,o:false,d:false}));memOpen=[];mTurn='🍋';score={'🍋':0,'❤️':0};lock=false;memboard.style.gridTemplateColumns='repeat('+(pairs>8?6:4)+',1fr)';drawMem()}
 function drawMem(m){memboard.innerHTML='';cards.forEach((c,i)=>{let d=document.createElement('div');d.className='card'+(c.d?' done':c.o?' open':'');d.textContent=c.o||c.d?c.p:'🍋';d.onclick=()=>flip(i);memboard.appendChild(d)});mems.textContent=m||mTurn+" to play • 🍋 "+score['🍋']+" - "+score['❤️']+" ❤️"}
 function flip(i){let c=cards[i];if(lock||c.o||c.d)return;c.o=true;memOpen.push(i);drawMem();if(memOpen.length<2)return;let[a,b]=memOpen;memOpen=[];if(cards[a].p==cards[b].p){cards[a].d=cards[b].d=true;score[mTurn]++;if(cards.every(x=>x.d)){record('mem',score['🍋']==score['❤️']?'draw':score['🍋']>score['❤️']?'🍋':'❤️');drawMem(score['🍋']==score['❤️']?"Draw! 🤝":(score['🍋']>score['❤️']?'🍋':'❤️')+" wins! 🎉 "+score['🍋']+" - "+score['❤️'])}else drawMem(mTurn+" found a pair, go again!")}else{lock=true;setTimeout(()=>{cards[a].o=cards[b].o=false;mTurn=other(mTurn);lock=false;drawMem()},900)}}
@@ -233,7 +288,181 @@ if(!tn.running){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,225,360,70);x.fillSty
 function movePaddle(e){let r=court.getBoundingClientRect();let px=(e.clientX-r.left)/r.width*360;let py=(e.clientY-r.top)/r.height*520;px=Math.max(45,Math.min(315,px));if(py<260)tn.top=px;else tn.bottom=px;if(!tn.running)drawCourt()}
 court.addEventListener('pointerdown',e=>{court.setPointerCapture(e.pointerId);movePaddle(e)});
 court.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType=='touch')movePaddle(e)});
-resetC4();resetTTT();resetMem();resetDots();resetRPS();resetSimon();resetWord();resetTennis();drawTally();
+let sudMode=2,sudRemove=36,sudSol=[],sudBoard=[],sudGiven=[],sudSel=-1,sudTurn='🍋',sudScore={'🍋':0,'❤️':0},sudMistakes=0,sudHints=3,sudOver=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function countSolutions(grid,limit){
+let best=-1,bestOpts=null;
+for(let i=0;i<81;i++)if(!grid[i]){
+let used=new Set(),r=Math.floor(i/9),c=i%9;
+for(let k=0;k<9;k++){used.add(grid[r*9+k]);used.add(grid[k*9+c]);used.add(grid[(Math.floor(r/3)*3+Math.floor(k/3))*9+Math.floor(c/3)*3+k%3])}
+let opts=[];for(let n=1;n<=9;n++)if(!used.has(n))opts.push(n);
+if(!opts.length)return 0;
+if(!bestOpts||opts.length<bestOpts.length){best=i;bestOpts=opts;if(opts.length==1)break}
+}
+if(best==-1)return 1;
+let total=0;
+for(let n of bestOpts){grid[best]=n;total+=countSolutions(grid,limit);grid[best]=0;if(total>=limit)break}
+return total;
+}
+function makeSolution(){
+let digits=shuffle([1,2,3,4,5,6,7,8,9]);
+let bands=shuffle([0,1,2]),stacks=shuffle([0,1,2]);
+let rows=[],cols=[];
+bands.forEach(b=>shuffle([0,1,2]).forEach(r=>rows.push(b*3+r)));
+stacks.forEach(s=>shuffle([0,1,2]).forEach(c=>cols.push(s*3+c)));
+let sol=[];
+for(let r=0;r<9;r++)for(let c=0;c<9;c++){
+let R=rows[r],C=cols[c];
+sol.push(digits[(R*3+Math.floor(R/3)+C)%9]);
+}
+return sol;
+}
+function newSudoku(){
+sudSol=makeSolution();sudBoard=[...sudSol];
+let order=shuffle([...Array(81).keys()]),removed=0;
+for(let i of order){if(removed>=sudRemove)break;
+let backup=sudBoard[i];sudBoard[i]=0;
+if(countSolutions([...sudBoard],2)!=1)sudBoard[i]=backup;else removed++;
+}
+sudGiven=sudBoard.map(v=>v!=0);sudSel=-1;sudTurn='🍋';sudScore={'🍋':0,'❤️':0};sudMistakes=0;sudHints=3;sudOver=false;
+drawSudoku();
+}
+function setSudMode(m,btn){sudMode=m;document.querySelectorAll('.modeBtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');newSudoku()}
+function setSudDiff(n,btn){sudRemove=n;document.querySelectorAll('.diffBtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');newSudoku()}
+function sudStatus(m){
+if(m){suds.textContent=m;return}
+suds.textContent=sudMode==1?('Mistakes: '+sudMistakes+' • 💡 '+sudHints+' hints left'):((sudTurn+"'s turn • 🍋 "+sudScore['🍋']+' - '+sudScore['❤️']+' ❤️ • 💡 '+sudHints));
+}
+function drawSudoku(m){
+sudboard.innerHTML='';
+let selVal=sudSel>=0?sudBoard[sudSel]:0;
+for(let i=0;i<81;i++){
+let d=document.createElement('div'),r=Math.floor(i/9),c=i%9;
+d.className='sud'+(sudGiven[i]?' given':'')+(sudBoard[i]&&sudBoard[i]!=sudSol[i]?' wrong':'')+(i==sudSel?' sel':(selVal&&sudBoard[i]==selVal?' same':''))+(c==2||c==5?' br':'')+(r==2||r==5?' bb':'');
+d.textContent=sudBoard[i]||'';
+d.onclick=()=>{sudSel=i;drawSudoku()};
+sudboard.appendChild(d);
+}
+numpad.innerHTML='';
+for(let n=1;n<=9;n++){let b=document.createElement('button');b.textContent=n;b.onclick=()=>placeSud(n);numpad.appendChild(b)}
+sudStatus(m);
+}
+function checkSudDone(){
+if(!sudBoard.every((v,i)=>v==sudSol[i]))return false;
+sudOver=true;
+if(sudMode==1)drawSudoku('🎉 Solved it! Mistakes: '+sudMistakes);
+else{record('sudoku',sudScore['🍋']==sudScore['❤️']?'draw':sudScore['🍋']>sudScore['❤️']?'🍋':'❤️');
+drawSudoku(sudScore['🍋']==sudScore['❤️']?'🎉 Solved together, draw! 🤝':('🎉 Solved! '+(sudScore['🍋']>sudScore['❤️']?'🍋':'❤️')+' wins '+sudScore['🍋']+' - '+sudScore['❤️']))}
+return true;
+}
+function placeSud(n){
+if(sudOver||sudSel<0||sudGiven[sudSel])return;
+if(sudBoard[sudSel]==n)return;
+sudBoard[sudSel]=n;
+if(n==sudSol[sudSel]){sudGiven[sudSel]=true;if(sudMode==2)sudScore[sudTurn]++}
+else sudMistakes++;
+if(checkSudDone())return;
+if(sudMode==2)sudTurn=other(sudTurn);
+drawSudoku();
+}
+function eraseSud(){if(sudOver||sudSel<0||sudGiven[sudSel])return;sudBoard[sudSel]=0;drawSudoku()}
+function hintSud(){
+if(sudOver)return;
+if(sudHints<=0){drawSudoku('No hints left! You can do it 💪');return}
+let i=(sudSel>=0&&!sudGiven[sudSel])?sudSel:sudBoard.findIndex((v,k)=>v!=sudSol[k]);
+if(i<0)return;
+sudHints--;sudSel=i;sudBoard[i]=sudSol[i];sudGiven[i]=true;
+if(checkSudDone())return;
+if(sudMode==2)sudTurn=other(sudTurn);
+drawSudoku();
+}
+let reactState='idle',reactScore={'🍋':0,'❤️':0},reactTimer=null;
+function stopReaction(){if(reactTimer)clearTimeout(reactTimer);reactTimer=null;if(reactState=='wait'||reactState=='go')reactState='idle'}
+function resetReaction(){stopReaction();reactState='idle';reactScore={'🍋':0,'❤️':0};reacts.textContent='🍋 0 - 0 ❤️ • First to 5';reactMid.textContent='Press Start 👇'}
+function startReaction(){reactScore={'🍋':0,'❤️':0};nextReact()}
+function nextReact(){
+reactState='wait';
+reacts.textContent='🍋 '+reactScore['🍋']+' - '+reactScore['❤️']+' ❤️ • First to 5';
+reactMid.textContent='Wait for it... 👀';
+reactTimer=setTimeout(()=>{reactState='go';reactMid.textContent='GO! 🍋'},1500+Math.random()*3000);
+}
+function tapReact(p){
+if(reactState!='wait'&&reactState!='go')return;
+clearTimeout(reactTimer);
+let winner=reactState=='go'?p:other(p);
+reactScore[winner]++;reactState='between';
+reacts.textContent='🍋 '+reactScore['🍋']+' - '+reactScore['❤️']+' ❤️ • First to 5';
+if(reactScore[winner]>=5){reactState='idle';record('reaction',winner);reactMid.textContent=winner+' wins the match! 🏆';return}
+reactMid.textContent=reactState=='go'?'':(winner==p?winner+' was fastest! ⚡':p+' jumped early! 🙈 '+winner+' gets the point');
+reactTimer=setTimeout(nextReact,1600);
+}
+let chk=[],chkTurn='🍋',chkSel=-1,chkOver=false,chkMust=-1;
+function resetCheckers(){
+chk=Array(64).fill(null);
+for(let r=0;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2==1){
+if(r<3)chk[r*8+c]={p:'❤️',k:false};
+if(r>4)chk[r*8+c]={p:'🍋',k:false};
+}
+chkTurn='🍋';chkSel=-1;chkOver=false;chkMust=-1;drawCheckers();
+}
+function chkMoves(player,onlyFrom){
+let moves=[];
+for(let i=0;i<64;i++){
+let pc=chk[i];if(!pc||pc.p!=player)continue;
+if(onlyFrom!=null&&i!=onlyFrom)continue;
+let r=Math.floor(i/8),c=i%8;
+let dirs=pc.k?[[-1,-1],[-1,1],[1,-1],[1,1]]:(player=='🍋'?[[-1,-1],[-1,1]]:[[1,-1],[1,1]]);
+for(let[dr,dc]of dirs){
+let r1=r+dr,c1=c+dc;
+if(r1<0||r1>7||c1<0||c1>7)continue;
+let j=r1*8+c1;
+if(!chk[j])moves.push({from:i,to:j,capture:-1});
+else if(chk[j].p!=player){
+let r2=r+2*dr,c2=c+2*dc;
+if(r2>=0&&r2<8&&c2>=0&&c2<8&&!chk[r2*8+c2])moves.push({from:i,to:r2*8+c2,capture:j});
+}
+}
+}
+let caps=moves.filter(m=>m.capture>=0);
+return caps.length?caps:moves;
+}
+function drawCheckers(m){
+let legal=chkOver?[]:chkMoves(chkTurn,chkMust>=0?chkMust:null);
+let dests=chkSel>=0?legal.filter(x=>x.from==chkSel).map(x=>x.to):[];
+chkboard.innerHTML='';
+for(let i=0;i<64;i++){
+let r=Math.floor(i/8),c=i%8,d=document.createElement('div');
+d.className='chk '+((r+c)%2?'dark':'light')+(i==chkSel?' sel':'')+(dests.includes(i)?' dest':'');
+if(chk[i]){let s=document.createElement('span');s.className='piece'+(chk[i].k?' king':'');s.textContent=chk[i].p;d.appendChild(s)}
+d.onclick=()=>tapChk(i);
+chkboard.appendChild(d);
+}
+let lemonLeft=chk.filter(x=>x&&x.p=='🍋').length,heartLeft=chk.filter(x=>x&&x.p=='❤️').length;
+chks.textContent=m||(chkTurn+"'s turn • 🍋 "+lemonLeft+' pieces • ❤️ '+heartLeft+' pieces'+(chkMust>=0?' • Jump again!':''));
+}
+function tapChk(i){
+if(chkOver)return;
+let legal=chkMoves(chkTurn,chkMust>=0?chkMust:null);
+let move=legal.find(x=>x.from==chkSel&&x.to==i);
+if(move){
+let pc=chk[move.from];chk[move.to]=pc;chk[move.from]=null;
+if(move.capture>=0)chk[move.capture]=null;
+let promoted=false,row=Math.floor(move.to/8);
+if(!pc.k&&((pc.p=='🍋'&&row==0)||(pc.p=='❤️'&&row==7))){pc.k=true;promoted=true}
+if(move.capture>=0&&!promoted&&chkMoves(chkTurn,move.to).some(x=>x.capture>=0)){
+chkMust=move.to;chkSel=move.to;drawCheckers();return;
+}
+chkMust=-1;chkSel=-1;chkTurn=other(chkTurn);
+if(!chkMoves(chkTurn).length){
+chkOver=true;let winner=other(chkTurn);record('checkers',winner);
+drawCheckers(winner+' wins! 🏆');return;
+}
+drawCheckers(promoted?other(chkTurn)+' got a king! 👑 '+chkTurn+"'s turn":null);
+return;
+}
+if(chk[i]&&chk[i].p==chkTurn&&legal.some(x=>x.from==i)){chkSel=i;drawCheckers()}
+}
+resetC4();resetTTT();resetMem();resetDots();resetRPS();resetSimon();resetWord();resetTennis();newSudoku();resetReaction();resetCheckers();drawTally();
 </script>
 </body>
 </html>
