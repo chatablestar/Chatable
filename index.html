@@ -70,7 +70,7 @@ async function start(){
 async function findMatch(){
   if(room) return;
   const {data,error}=await db.rpc("find_match");
-  if(error || !data) return;
+  if(error || !data || !data.id) return;
   room=data;
   clearInterval(polling);
   document.getElementById("chat").innerHTML="";
