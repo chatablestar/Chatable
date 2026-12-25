@@ -45,6 +45,7 @@ button{cursor:pointer;border:none;border-radius:18px;color:#3a2e00}
 #letters button{background:#fff;border:2px solid #ffd93d;width:42px;height:46px;font-size:17px;font-weight:800;border-radius:12px}
 #letters button:disabled{opacity:.3}
 input{font-size:20px;padding:13px;border:2px solid #ffd93d;border-radius:14px;width:100%;text-align:center;text-transform:uppercase}
+#court{width:100%;display:block;border-radius:20px;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.15);touch-action:none}
 @media(min-width:700px){.menu{max-width:760px}.gameBtn{padding:24px 14px;font-size:20px}.screen{max-width:560px}}
 @media(min-width:1000px){.menu{grid-template-columns:repeat(4,1fr);max-width:1050px}}
 </style>
@@ -61,6 +62,7 @@ input{font-size:20px;padding:13px;border:2px solid #ffd93d;border-radius:14px;wi
 <button class="gameBtn" onclick="show('rps')">✊ Rock Paper Scissors<small>Secret picks, first to 5</small></button>
 <button class="gameBtn" onclick="show('simon')">🎵 Simon<small>Copy it, then add one</small></button>
 <button class="gameBtn" onclick="show('word')">🔤 Word Guess<small>Set a secret word</small></button>
+<button class="gameBtn" onclick="show('tennis')">🎾 Tennis Rally<small>Both play at once, first to 7</small></button>
 </div>
 <button class="reset" onclick="resetTally()">Reset all scores</button>
 <p class="foot">No accounts. No strangers.<br>Just you and someone you love.</p>
@@ -111,8 +113,12 @@ input{font-size:20px;padding:13px;border:2px solid #ffd93d;border-radius:14px;wi
 <div id="wordshow"></div><div id="letters"></div>
 </div>
 <button class="reset" onclick="resetWord()">New word</button></div>
+<div id="tennis" class="screen"><button class="back" onclick="show('home')">← All games</button>
+<h2>🎾 Tennis Rally</h2><div class="status" id="tenniss"></div><p class="tally" data-game="tennis"></p>
+<canvas id="court" width="360" height="520"></canvas>
+<button class="reset" onclick="startTennis()">Start match</button></div>
 <script>
-function show(id){document.querySelectorAll('#home,.screen').forEach(e=>e.style.display='none');document.getElementById(id).style.display='block';scrollTo(0,0)}
+function show(id){if(id!='tennis')stopTennis();document.querySelectorAll('#home,.screen').forEach(e=>e.style.display='none');document.getElementById(id).style.display='block';scrollTo(0,0);if(id=='tennis')drawCourt()}
 const other=p=>p=='🍋'?'❤️':'🍋';
 let tally;
 try{tally=JSON.parse(localStorage.getItem('lemonTally'))||{}}catch(e){tally={}}
@@ -122,10 +128,11 @@ function record(game,winner){
   try{localStorage.setItem('lemonTally',JSON.stringify(tally))}catch(e){}
   drawTally();
 }
+function wins(n){return n+(n==1?' win':' wins')}
 function drawTally(){
   document.querySelectorAll('.tally').forEach(el=>{
     let t=tally[el.dataset.game]||{'🍋':0,'❤️':0,draw:0};
-    el.textContent='Overall: 🍋 '+t['🍋']+' wins • ❤️ '+t['❤️']+' wins • '+t.draw+' draws';
+    el.textContent='Overall: 🍋 '+wins(t['🍋'])+' • ❤️ '+wins(t['❤️'])+' • '+t.draw+(t.draw==1?' draw':' draws');
   });
 }
 function resetTally(){tally={};try{localStorage.removeItem('lemonTally')}catch(e){}drawTally()}
@@ -195,7 +202,38 @@ function guess(c){if(wOver)return;guessed.push(c);if(!secret.includes(c))wrong++
 if(secret.split('').every(x=>guessed.includes(x))){wOver=true;record('word','🍋');drawWord('🎉 You got it: '+secret+'!')}
 else if(wrong>=6){wOver=true;record('word','❤️');drawWord('💀 Out of lemons! The word was '+secret)}
 else drawWord()}
-resetC4();resetTTT();resetMem();resetDots();resetRPS();resetSimon();resetWord();drawTally();
+let tn={lemon:0,heart:0,top:180,bottom:180,bx:180,by:260,vx:2,vy:4,running:false,wait:0,raf:null,last:0};
+function stopTennis(){tn.running=false;if(tn.raf)cancelAnimationFrame(tn.raf);tn.raf=null}
+function resetTennis(){stopTennis();tn.lemon=0;tn.heart=0;tn.top=180;tn.bottom=180;tn.bx=180;tn.by=260;tnniss();drawCourt()}
+function tnniss(m){tenniss.textContent=m||'🍋 '+tn.lemon+' - '+tn.heart+' ❤️ • First to 7'}
+function serve(dir){tn.bx=180;tn.by=260;tn.vx=(Math.random()*3-1.5);tn.vy=4.2*dir;tn.wait=50}
+function startTennis(){stopTennis();tn.lemon=0;tn.heart=0;tn.top=180;tn.bottom=180;tnniss();serve(Math.random()<.5?1:-1);tn.running=true;tn.last=0;tn.raf=requestAnimationFrame(tnLoop)}
+function tnLoop(ts){if(!tn.running)return;let dt=tn.last?Math.min((ts-tn.last)/16.7,3):1;tn.last=ts;
+if(tn.wait>0)tn.wait-=dt;else{
+tn.bx+=tn.vx*dt;tn.by+=tn.vy*dt;
+if(tn.bx<10){tn.bx=10;tn.vx=Math.abs(tn.vx)}if(tn.bx>350){tn.bx=350;tn.vx=-Math.abs(tn.vx)}
+if(tn.vy<0&&tn.by<42&&tn.by>18&&Math.abs(tn.bx-tn.top)<52){tn.by=42;tn.vy=Math.abs(tn.vy)*1.04;tn.vx=(tn.bx-tn.top)/10}
+if(tn.vy>0&&tn.by>478&&tn.by<502&&Math.abs(tn.bx-tn.bottom)<52){tn.by=478;tn.vy=-Math.abs(tn.vy)*1.04;tn.vx=(tn.bx-tn.bottom)/10}
+if(tn.by<-12)goal('🍋');else if(tn.by>532)goal('❤️');
+}
+drawCourt();if(tn.running)tn.raf=requestAnimationFrame(tnLoop)}
+function goal(p){if(p=='🍋')tn.lemon++;else tn.heart++;
+if(tn.lemon==7||tn.heart==7){stopTennis();record('tennis',p);tnniss(p+' wins the match! 🏆 🍋 '+tn.lemon+' - '+tn.heart+' ❤️');return}
+tnniss();serve(p=='🍋'?-1:1)}
+function drawCourt(){let x=court.getContext('2d');
+x.fillStyle='#58a447';x.fillRect(0,0,360,520);
+x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=3;x.strokeRect(14,14,332,492);
+x.beginPath();x.moveTo(14,130);x.lineTo(346,130);x.moveTo(14,390);x.lineTo(346,390);x.moveTo(180,130);x.lineTo(180,390);x.stroke();
+x.setLineDash([8,7]);x.lineWidth=4;x.beginPath();x.moveTo(0,260);x.lineTo(360,260);x.stroke();x.setLineDash([]);
+x.fillStyle='#e63946';x.beginPath();x.roundRect(tn.top-45,24,90,13,7);x.fill();
+x.fillStyle='#ffd93d';x.beginPath();x.roundRect(tn.bottom-45,483,90,13,7);x.fill();
+x.font='22px system-ui';x.textAlign='center';x.fillText('❤️',tn.top,20);x.fillText('🍋',tn.bottom,518);
+x.fillStyle='#d9f99d';x.beginPath();x.arc(tn.bx,tn.by,10,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();
+if(!tn.running){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,225,360,70);x.fillStyle='#fff';x.font='bold 22px system-ui';x.fillText('Press Start match 🎾',180,268)}}
+function movePaddle(e){let r=court.getBoundingClientRect();let px=(e.clientX-r.left)/r.width*360;let py=(e.clientY-r.top)/r.height*520;px=Math.max(45,Math.min(315,px));if(py<260)tn.top=px;else tn.bottom=px;if(!tn.running)drawCourt()}
+court.addEventListener('pointerdown',e=>{court.setPointerCapture(e.pointerId);movePaddle(e)});
+court.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType=='touch')movePaddle(e)});
+resetC4();resetTTT();resetMem();resetDots();resetRPS();resetSimon();resetWord();resetTennis();drawTally();
 </script>
 </body>
 </html>
