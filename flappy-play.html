@@ -22,14 +22,16 @@ const ITEMS={
   xrp:{pts:2,label:'XRP'},
   sol:{pts:3,label:'SOL'},
   eth:{pts:4,label:'ETH'},
+  lemon:{pts:7,label:'🍋'},
   btc:{pts:10,label:'BTC'}
 };
 function pickItem(){
   let r=Math.random();
-  if(r<0.68)return 'heart';
-  if(r<0.80)return 'xrp';
-  if(r<0.89)return 'sol';
-  if(r<0.96)return 'eth';
+  if(r<0.60)return 'heart';
+  if(r<0.72)return 'xrp';
+  if(r<0.81)return 'sol';
+  if(r<0.88)return 'eth';
+  if(r<0.95)return 'lemon';
   return 'btc';
 }
 function resize(){
@@ -79,6 +81,7 @@ function sndFlap(){whoosh(0,0.28);whoosh(0.09,0.16)}
 function sndCollect(type){
   if(type=='heart'){tone(880,880,0.09,'sine',0.16);tone(1318,1318,0.14,'sine',0.16,0.07)}
   else if(type=='btc'){[784,988,1175,1568,2093].forEach((f,i)=>tone(f,f,0.18,'triangle',0.18,i*0.07))}
+  else if(type=='lemon'){[1046,1318,1568,2093].forEach((f,i)=>tone(f,f,0.15,'sine',0.17,i*0.06))}
   else{
     let base={xrp:988,sol:1108,eth:1244}[type];
     tone(base,base,0.1,'triangle',0.17);tone(base*1.5,base*1.5,0.16,'triangle',0.17,0.07);
@@ -88,7 +91,7 @@ function sndHit(){tone(200,55,0.35,'sawtooth',0.2);tone(120,40,0.4,'square',0.1,
 function reset(){
   bird={x:120,y:H/2-20,vy:0,r:17,wing:0};
   pipes=[];saws=[];pops=[];trail=[];score=0;
-  counts={heart:0,xrp:0,sol:0,eth:0,btc:0};
+  counts={heart:0,xrp:0,sol:0,eth:0,lemon:0,btc:0};
   spawnDist=0;nextSpawn=60;
   resize();
 }
@@ -101,8 +104,8 @@ document.getElementById('fs').addEventListener('pointerdown',e=>{
 });
 function flap(){
   audio();
-  if(state=='ready'){state='playing';bird.vy=-420;sndFlap()}
-  else if(state=='playing'){bird.vy=-420;bird.wing=10;sndFlap()}
+  if(state=='ready'){state='playing';bird.vy=-400;sndFlap()}
+  else if(state=='playing'){bird.vy=-400;bird.wing=10;sndFlap()}
   else if(state=='dead'&&performance.now()-deadAt>600){reset();state='ready'}
 }
 cv.addEventListener('pointerdown',e=>{e.preventDefault();flap()});
@@ -115,19 +118,19 @@ function spawn(){
     for(let i=0;i<5;i++){
       trail.push({x:W+30+i*44,y:baseY+arc*Math.sin(i/4*Math.PI)*55,taken:false,type:i==4&&Math.random()<0.45?pickItem():'heart'});
     }
-    nextSpawn=430;
+    nextSpawn=460;
     return;
   }
   let px=W+20;
-  let gap=Math.max(138,170-score*0.8);
-  let center=130+Math.random()*(playH-260);
-  let heartOffset=(Math.random()*70-35);
-  pipes.push({x:px,w:78,gapY:center-gap/2,gapH:gap,heartY:center+heartOffset,heartTaken:false,type:pickItem()});
-  let sawChance=score<3?0:Math.min(0.65,0.3+score*0.02);
+  let gap=Math.max(158,192-score*0.5);
+  let center=140+Math.random()*(playH-280);
+  let heartOffset=(Math.random()*60-30);
+  pipes.push({x:px,w:74,gapY:center-gap/2,gapH:gap,heartY:center+heartOffset,heartTaken:false,type:pickItem()});
+  let sawChance=score<5?0:Math.min(0.45,0.2+score*0.012);
   if(Math.random()<sawChance){
-    saws.push({x:px-132,y:90+Math.random()*(playH-180),r:21,spin:Math.random()*6});
+    saws.push({x:px-150,y:90+Math.random()*(playH-180),r:20,spin:Math.random()*6});
   }
-  nextSpawn=270;
+  nextSpawn=300;
 }
 let last=performance.now();
 function loop(now){
@@ -146,10 +149,10 @@ function update(dt){
     return;
   }
   if(state!='playing')return;
-  bird.vy=Math.min(bird.vy+1380*dt,600);
+  bird.vy=Math.min(bird.vy+1250*dt,560);
   bird.y+=bird.vy*dt;
   if(bird.wing>0)bird.wing--;
-  let speed=155+Math.min(60,score*1.4);
+  let speed=140+Math.min(45,score*0.9);
   spawnDist+=speed*dt;
   if(spawnDist>=nextSpawn){spawnDist=0;spawn()}
   for(let p of pipes){
@@ -158,7 +161,7 @@ function update(dt){
     if(!p.heartTaken&&Math.hypot(bird.x-hx,bird.y-hy)<(p.type=='heart'?36:42)){
       p.heartTaken=true;collect(hx,hy,p.type);
     }
-    let hitR=13;
+    let hitR=11;
     if(bird.x+hitR>p.x&&bird.x-hitR<p.x+p.w){
       if(bird.y-hitR<p.gapY||bird.y+hitR>p.gapY+p.gapH)die();
     }
@@ -171,7 +174,7 @@ function update(dt){
   }
   for(let s of saws){
     s.x-=speed*dt;s.spin+=dt*7;
-    if(Math.hypot(bird.x-s.x,bird.y-s.y)<13+s.r-4)die();
+    if(Math.hypot(bird.x-s.x,bird.y-s.y)<11+s.r-4)die();
   }
   pipes=pipes.filter(p=>p.x>-100);
   trail=trail.filter(h=>h.x>-50&&!h.taken);
@@ -205,6 +208,20 @@ function drawHeart(hx,hy,s){
   x.fill();x.stroke();
   x.fillStyle='rgba(255,255,255,.6)';
   x.beginPath();x.ellipse(-6,-7,4,2.6,-.6,0,7);x.fill();
+  x.restore();
+}
+function drawLemon(hx,hy,s){
+  x.save();x.translate(hx,hy);x.rotate(-0.5);x.scale(s,s);
+  x.shadowColor='#ffd93d';x.shadowBlur=14;
+  x.fillStyle='#ffd93d';x.strokeStyle='#d9a400';x.lineWidth=2;
+  x.beginPath();x.ellipse(0,0,17,12,0,0,7);x.fill();x.stroke();
+  x.shadowBlur=0;
+  x.fillStyle='#f4b400';
+  x.beginPath();x.arc(-16,0,3.5,0,7);x.arc(16,0,3.5,0,7);x.fill();
+  x.fillStyle='rgba(255,255,255,.55)';
+  x.beginPath();x.ellipse(-5,-4,6,3,-.4,0,7);x.fill();
+  x.fillStyle='#58a447';
+  x.beginPath();x.ellipse(7,-11,7,3.5,-.5,0,7);x.fill();
   x.restore();
 }
 function drawCoin(hx,hy,r,type){
@@ -249,19 +266,22 @@ function drawCoin(hx,hy,r,type){
 function drawItem(hx,hy,type,big){
   let pulse=Math.sin(frame/9+hx/30)*0.1;
   if(type=='heart')drawHeart(hx,hy,(big?1.25:1.1)+pulse);
+  else if(type=='lemon')drawLemon(hx,hy,(big?1.15:1)+pulse);
   else drawCoin(hx,hy,(type=='btc'?19:16)+pulse*8,type);
 }
 function drawHUD(){
-  let types=['btc','eth','sol','xrp'];
+  let types=['btc','lemon','eth','sol','xrp'];
   x.fillStyle='rgba(255,255,255,.55)';
   x.strokeStyle='rgba(58,46,0,.25)';x.lineWidth=2;
-  x.beginPath();x.roundRect(10,10,126,118,16);x.fill();x.stroke();
+  x.beginPath();x.roundRect(10,10,126,145,16);x.fill();x.stroke();
   types.forEach((t,i)=>{
     let yy=32+i*27;
-    drawCoin(33,yy,11,t);
+    if(t=='lemon')drawLemon(33,yy,0.62);
+    else drawCoin(33,yy,11,t);
     x.fillStyle='#3a2e00';x.font='800 17px system-ui';
     x.textAlign='left';x.textBaseline='middle';
-    x.fillText(ITEMS[t].label+' ×'+counts[t],52,yy+1);
+    let name=t=='lemon'?'🍋':ITEMS[t].label;
+    x.fillText(name+' ×'+counts[t],52,yy+1);
   });
   x.textBaseline='alphabetic';
 }
@@ -327,8 +347,8 @@ function draw(){
   drawHUD();
   if(state!='ready'){
     x.textAlign='center';
-    x.font='900 54px system-ui';x.lineWidth=8;x.strokeStyle='rgba(58,46,0,.75)';
-    x.strokeText('⭐ '+score,W/2,78);x.fillStyle='#fff';x.fillText('⭐ '+score,W/2,78);
+    x.font='900 34px system-ui';x.lineWidth=6;x.strokeStyle='rgba(58,46,0,.75)';
+    x.strokeText('⭐ '+score,W/2+40,46);x.fillStyle='#fff';x.fillText('⭐ '+score,W/2+40,46);
   }
   if(state=='ready'){
     x.textAlign='center';
@@ -336,20 +356,22 @@ function draw(){
     x.strokeText('Flappy Lemon',W/2,H*0.2);x.fillStyle='#ffd93d';x.fillText('Flappy Lemon',W/2,H*0.2);
     x.font='800 22px system-ui';x.lineWidth=6;
     x.strokeText('Tap to flap! ❤️=1 XRP=2 SOL=3',W/2,H*0.68);x.fillStyle='#fff';x.fillText('Tap to flap! ❤️=1 XRP=2 SOL=3',W/2,H*0.68);
-    x.strokeText('ETH=4 BTC=10 · Avoid saws ⚙️',W/2,H*0.68+30);x.fillText('ETH=4 BTC=10 · Avoid saws ⚙️',W/2,H*0.68+30);
-    if(best){x.font='800 19px system-ui';x.strokeText('Best: ⭐ '+best,W/2,H*0.68+60);x.fillText('Best: ⭐ '+best,W/2,H*0.68+60)}
+    x.strokeText('ETH=4 🍋=7 BTC=10',W/2,H*0.68+30);x.fillText('ETH=4 🍋=7 BTC=10',W/2,H*0.68+30);
+    x.strokeText('Avoid the saws ⚙️',W/2,H*0.68+60);x.fillText('Avoid the saws ⚙️',W/2,H*0.68+60);
+    if(best){x.font='800 19px system-ui';x.strokeText('Best: ⭐ '+best,W/2,H*0.68+90);x.fillText('Best: ⭐ '+best,W/2,H*0.68+90)}
   }
   if(state=='dead'){
-    let bw=Math.min(320,W-40),bx=W/2-bw/2,by=H/2-120;
+    let bw=Math.min(340,W-40),bx=W/2-bw/2,by=H/2-120;
     x.fillStyle='rgba(255,248,214,.95)';x.strokeStyle='#d9a400';x.lineWidth=4;
     x.beginPath();x.roundRect(bx,by,bw,220,22);x.fill();x.stroke();
     x.textAlign='center';x.fillStyle='#3a2e00';
     x.font='900 34px system-ui';x.fillText('Game Over',W/2,by+50);
     x.font='800 24px system-ui';x.fillText('Score: ⭐ '+score,W/2,by+90);
-    x.font='800 18px system-ui';
-    x.fillText('BTC ×'+counts.btc+'  ETH ×'+counts.eth+'  SOL ×'+counts.sol+'  XRP ×'+counts.xrp,W/2,by+125);
-    x.font='800 22px system-ui';x.fillText('Best: ⭐ '+best,W/2,by+160);
-    x.font='800 20px system-ui';x.fillStyle='#8a6d00';x.fillText('Tap to try again',W/2,by+195);
+    x.font='800 17px system-ui';
+    x.fillText('BTC ×'+counts.btc+'  🍋 ×'+counts.lemon+'  ETH ×'+counts.eth,W/2,by+122);
+    x.fillText('SOL ×'+counts.sol+'  XRP ×'+counts.xrp+'  ❤️ ×'+counts.heart,W/2,by+148);
+    x.font='800 22px system-ui';x.fillText('Best: ⭐ '+best,W/2,by+182);
+    x.font='800 20px system-ui';x.fillStyle='#8a6d00';x.fillText('Tap to try again',W/2,by+208);
   }
 }
 requestAnimationFrame(loop);
