@@ -26,13 +26,15 @@ const ITEMS={
   btc:{pts:10,label:'BTC'}
 };
 function pickItem(){
-  let r=Math.random();
-  if(r<0.60)return 'heart';
-  if(r<0.72)return 'xrp';
-  if(r<0.81)return 'sol';
-  if(r<0.88)return 'eth';
-  if(r<0.95)return 'lemon';
-  return 'btc';
+  let r=Math.random(),type;
+  if(r<0.65)type='heart';
+  else if(r<0.78)type='xrp';
+  else if(r<0.87)type='sol';
+  else if(r<0.93)type='eth';
+  else if(r<0.975)type='lemon';
+  else type='btc';
+  if(score<8&&(type=='btc'||type=='lemon'))type='heart';
+  return type;
 }
 function resize(){
   W=innerWidth;H=innerHeight;
@@ -41,7 +43,7 @@ function resize(){
 }
 let state='ready',score=0,best=0,frame=0,deadAt=0;
 try{best=+localStorage.getItem('flappyBest')||0}catch(e){}
-let bird,pipes,saws,pops,trail,spawnDist,nextSpawn,counts;
+let bird,pipes,saws,pops,trail,spawnDist,nextSpawn,counts,candles,candleTimer,candleOpen,candleMin,candleMax;
 let AC=null;
 function audio(){
   if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -92,6 +94,7 @@ function reset(){
   bird={x:120,y:H/2-20,vy:0,r:17,wing:0};
   pipes=[];saws=[];pops=[];trail=[];score=0;
   counts={heart:0,xrp:0,sol:0,eth:0,lemon:0,btc:0};
+  candles=[];candleTimer=0;candleOpen=bird.y;candleMin=bird.y;candleMax=bird.y;
   spawnDist=0;nextSpawn=60;
   resize();
 }
@@ -104,8 +107,8 @@ document.getElementById('fs').addEventListener('pointerdown',e=>{
 });
 function flap(){
   audio();
-  if(state=='ready'){state='playing';bird.vy=-400;sndFlap()}
-  else if(state=='playing'){bird.vy=-400;bird.wing=10;sndFlap()}
+  if(state=='ready'){state='playing';bird.vy=-410;candleOpen=bird.y;candleMin=bird.y;candleMax=bird.y;sndFlap()}
+  else if(state=='playing'){bird.vy=-410;bird.wing=10;sndFlap()}
   else if(state=='dead'&&performance.now()-deadAt>600){reset();state='ready'}
 }
 cv.addEventListener('pointerdown',e=>{e.preventDefault();flap()});
@@ -118,19 +121,19 @@ function spawn(){
     for(let i=0;i<5;i++){
       trail.push({x:W+30+i*44,y:baseY+arc*Math.sin(i/4*Math.PI)*55,taken:false,type:i==4&&Math.random()<0.45?pickItem():'heart'});
     }
-    nextSpawn=460;
+    nextSpawn=450;
     return;
   }
   let px=W+20;
-  let gap=Math.max(158,192-score*0.5);
+  let gap=Math.max(150,182-score*0.6);
   let center=140+Math.random()*(playH-280);
   let heartOffset=(Math.random()*60-30);
   pipes.push({x:px,w:74,gapY:center-gap/2,gapH:gap,heartY:center+heartOffset,heartTaken:false,type:pickItem()});
-  let sawChance=score<5?0:Math.min(0.45,0.2+score*0.012);
+  let sawChance=score<4?0:Math.min(0.55,0.25+score*0.015);
   if(Math.random()<sawChance){
-    saws.push({x:px-150,y:90+Math.random()*(playH-180),r:20,spin:Math.random()*6});
+    saws.push({x:px-145,y:90+Math.random()*(playH-180),r:20,spin:Math.random()*6});
   }
-  nextSpawn=300;
+  nextSpawn=285;
 }
 let last=performance.now();
 function loop(now){
@@ -149,10 +152,19 @@ function update(dt){
     return;
   }
   if(state!='playing')return;
-  bird.vy=Math.min(bird.vy+1250*dt,560);
+  bird.vy=Math.min(bird.vy+1320*dt,580);
   bird.y+=bird.vy*dt;
   if(bird.wing>0)bird.wing--;
-  let speed=140+Math.min(45,score*0.9);
+  let speed=150+Math.min(55,score*1.1);
+  candleMin=Math.min(candleMin,bird.y);
+  candleMax=Math.max(candleMax,bird.y);
+  candleTimer+=dt;
+  if(candleTimer>=0.13){
+    candles.push({x:bird.x-24,open:candleOpen,close:bird.y,hi:candleMin,lo:candleMax});
+    candleTimer=0;candleOpen=bird.y;candleMin=bird.y;candleMax=bird.y;
+  }
+  for(let c of candles)c.x-=speed*dt;
+  candles=candles.filter(c=>c.x>-20);
   spawnDist+=speed*dt;
   if(spawnDist>=nextSpawn){spawnDist=0;spawn()}
   for(let p of pipes){
@@ -161,7 +173,7 @@ function update(dt){
     if(!p.heartTaken&&Math.hypot(bird.x-hx,bird.y-hy)<(p.type=='heart'?36:42)){
       p.heartTaken=true;collect(hx,hy,p.type);
     }
-    let hitR=11;
+    let hitR=12;
     if(bird.x+hitR>p.x&&bird.x-hitR<p.x+p.w){
       if(bird.y-hitR<p.gapY||bird.y+hitR>p.gapY+p.gapH)die();
     }
@@ -174,7 +186,7 @@ function update(dt){
   }
   for(let s of saws){
     s.x-=speed*dt;s.spin+=dt*7;
-    if(Math.hypot(bird.x-s.x,bird.y-s.y)<11+s.r-4)die();
+    if(Math.hypot(bird.x-s.x,bird.y-s.y)<12+s.r-4)die();
   }
   pipes=pipes.filter(p=>p.x>-100);
   trail=trail.filter(h=>h.x>-50&&!h.taken);
@@ -188,6 +200,18 @@ function die(){
   if(state!='playing')return;
   state='dead';deadAt=performance.now();sndHit();
   if(score>best){best=score;try{localStorage.setItem('flappyBest',best)}catch(e){}}
+}
+function drawCandles(){
+  for(let c of candles){
+    let up=c.close<c.open;
+    let col=up?'#16c784':'#ea3943';
+    x.strokeStyle=col;x.lineWidth=2;
+    x.beginPath();x.moveTo(c.x,c.hi);x.lineTo(c.x,c.lo);x.stroke();
+    x.fillStyle=col;
+    let top=Math.min(c.open,c.close);
+    let hgt=Math.max(3,Math.abs(c.close-c.open));
+    x.fillRect(c.x-4,top,8,hgt);
+  }
 }
 function drawPipe(px,py,w,h,top){
   x.fillStyle='#58a447';x.fillRect(px,py,w,h);
@@ -310,6 +334,7 @@ function draw(){
   x.beginPath();
   for(let hx=0;hx<=W+160;hx+=230)x.arc(hx,H-GROUND,120,Math.PI,0);
   x.fill();
+  drawCandles();
   for(let p of pipes){
     drawPipe(p.x,-4,p.w,p.gapY+4,true);
     drawPipe(p.x,p.gapY+p.gapH,p.w,H-GROUND-(p.gapY+p.gapH)+4,false);
