@@ -539,15 +539,14 @@ function draw(){
   if(!blink){
     let angle=state=='ready'?Math.sin(frame/18)*.08:Math.max(-.45,Math.min(1.35,bird.vy/520));
     x.save();x.translate(bird.x,bird.y);x.rotate(angle);
-    drawLemon(0,2,1.05);
-    let wingY=bird.wing>0?-4:5;
-    x.fillStyle='#f5c400';x.strokeStyle='#111';x.lineWidth=2.2;
-    x.beginPath();x.ellipse(-7,wingY,10,6,-.5,0,7);x.fill();x.stroke();
-    x.fillStyle='#fff';x.strokeStyle='#111';x.lineWidth=1.8;
-    x.beginPath();x.arc(8,-4,6.5,0,7);x.fill();x.stroke();
-    x.fillStyle='#222';x.beginPath();x.arc(10,-4,3.2,0,7);x.fill();
-    x.fillStyle='#ff8c42';x.strokeStyle='#111';x.lineWidth=1.8;
-    x.beginPath();x.moveTo(15,2);x.lineTo(25,5);x.lineTo(15,9);x.closePath();x.fill();x.stroke();
+    x.fillStyle='#ffd93d';x.strokeStyle='#d9a400';x.lineWidth=3;
+    x.beginPath();x.ellipse(0,0,20,16,0,0,7);x.fill();x.stroke();
+    x.fillStyle='#58a447';x.beginPath();x.ellipse(-3,-16,8,4,-.6,0,7);x.fill();
+    let wingY=bird.wing>0?-6:3;
+    x.fillStyle='#f4b400';x.beginPath();x.ellipse(-6,wingY,11,7,-.5,0,7);x.fill();x.stroke();
+    x.fillStyle='#fff';x.beginPath();x.arc(9,-5,7,0,7);x.fill();
+    x.fillStyle='#222';x.beginPath();x.arc(11,-5,3.4,0,7);x.fill();
+    x.fillStyle='#ff8c42';x.beginPath();x.moveTo(17,1);x.lineTo(27,4);x.lineTo(17,8);x.closePath();x.fill();
     x.restore();
   }
   x.textAlign='center';x.textBaseline='alphabetic';
