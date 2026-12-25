@@ -17,7 +17,8 @@ button{cursor:pointer;border:none;border-radius:18px;color:#3a2e00}
 .gameBtn small{display:block;font-size:12px;color:#9a8a4f;margin-top:4px}
 .screen{display:none;max-width:440px;margin:0 auto}
 .back{background:#fff;border:2px solid #ffe066;color:#8a6d00;font-weight:800;padding:9px 18px;border-radius:999px}
-.status{font-size:20px;font-weight:800;min-height:52px;margin:12px 0;line-height:1.35}
+.status{font-size:20px;font-weight:800;min-height:52px;margin:12px 0 4px;line-height:1.35}
+.tally{font-size:14px;color:#8a6d00;font-weight:700;margin:0 0 12px}
 .reset{background:#ffd93d;padding:14px 28px;font-size:16px;font-weight:800;margin-top:16px}
 .opts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
 .opt{background:#fff;border:2px solid #ffd93d;padding:9px 14px;font-weight:800;border-radius:999px}
@@ -36,8 +37,6 @@ button{cursor:pointer;border:none;border-radius:18px;color:#3a2e00}
 .box{display:flex;align-items:center;justify-content:center;font-size:26px;aspect-ratio:1}
 .bigBtns{display:flex;gap:10px;justify-content:center}
 .bigBtns button{background:#fff;border:2px solid #ffd93d;font-size:52px;padding:18px 14px;flex:1}
-#shipboard{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.ship{background:#bfe3ff;aspect-ratio:1;border-radius:10px;font-size:24px;display:flex;align-items:center;justify-content:center}
 #pads{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pad{aspect-ratio:1;border-radius:24px;font-size:54px;display:flex;align-items:center;justify-content:center;opacity:.55}
 .pad.lit{opacity:1;transform:scale(1.04)}
@@ -60,18 +59,21 @@ input{font-size:20px;padding:13px;border:2px solid #ffd93d;border-radius:14px;wi
 <button class="gameBtn" onclick="show('mem')">🧠 Memory Pairs<small>Pick your size</small></button>
 <button class="gameBtn" onclick="show('dots')">⬛ Dots &amp; Boxes<small>Claim the most squares</small></button>
 <button class="gameBtn" onclick="show('rps')">✊ Rock Paper Scissors<small>Secret picks, first to 5</small></button>
-<button class="gameBtn" onclick="show('ship')">🚢 Battleships<small>Hide 5 boats, hunt theirs</small></button>
 <button class="gameBtn" onclick="show('simon')">🎵 Simon<small>Copy it, then add one</small></button>
 <button class="gameBtn" onclick="show('word')">🔤 Word Guess<small>Set a secret word</small></button>
 </div>
+<button class="reset" onclick="resetTally()">Reset all scores</button>
 <p class="foot">No accounts. No strangers.<br>Just you and someone you love.</p>
 </div>
+
 <div id="c4" class="screen"><button class="back" onclick="show('home')">← All games</button>
-<h2>🍋 vs ❤️ Connect 4</h2><div class="status" id="c4s"></div><div id="c4board"></div>
+<h2>🍋 vs ❤️ Connect 4</h2><div class="status" id="c4s"></div><p class="tally" data-game="c4"></p><div id="c4board"></div>
 <button class="reset" onclick="resetC4()">Play again</button></div>
+
 <div id="ttt" class="screen"><button class="back" onclick="show('home')">← All games</button>
-<h2>🍋 Tic Tac Toe ❤️</h2><div class="status" id="ttts"></div><div id="tttboard"></div>
+<h2>🍋 Tic Tac Toe ❤️</h2><div class="status" id="ttts"></div><p class="tally" data-game="ttt"></p><div id="tttboard"></div>
 <button class="reset" onclick="resetTTT()">Play again</button></div>
+
 <div id="mem" class="screen"><button class="back" onclick="show('home')">← All games</button>
 <h2>🧠 Memory Pairs</h2>
 <div class="opts">
@@ -80,132 +82,12 @@ input{font-size:20px;padding:13px;border:2px solid #ffd93d;border-radius:14px;wi
 <button class="opt" onclick="setMem(12,this)">Big</button>
 <button class="opt" onclick="setMem(18,this)">Huge</button>
 </div>
-<div class="status" id="mems"></div><div id="memboard"></div>
+<div class="status" id="mems"></div><p class="tally" data-game="mem"></p><div id="memboard"></div>
 <button class="reset" onclick="resetMem()">Shuffle &amp; play again</button></div>
+
 <div id="dots" class="screen"><button class="back" onclick="show('home')">← All games</button>
-<h2>⬛ Dots &amp; Boxes</h2><div class="status" id="dotss"></div><div id="dotsboard"></div>
+<h2>⬛ Dots &amp; Boxes</h2><div class="status" id="dotss"></div><p class="tally" data-game="dots"></p><div id="dotsboard"></div>
 <button class="reset" onclick="resetDots()">Play again</button></div>
+
 <div id="rps" class="screen"><button class="back" onclick="show('home')">← All games</button>
-<h2>✊ Rock Paper Scissors</h2><div class="status" id="rpss"></div>
-<div class="bigBtns">
-<button onclick="pickRPS('✊')">✊</button>
-<button onclick="pickRPS('✋')">✋</button>
-<button onclick="pickRPS('✌️')">✌️</button>
-</div>
-<button class="reset" onclick="resetRPS()">Reset scores</button></div>
-<div id="ship" class="screen"><button class="back" onclick="show('home')">← All games</button>
-<h2>🚢 Battleships</h2><div class="status" id="ships"></div><div id="shipboard"></div>
-<button class="reset" id="shipbtn" onclick="shipNext()">Done</button></div>
-<div id="simon" class="screen"><button class="back" onclick="show('home')">← All games</button>
-<h2>🎵 Simon</h2><div class="status" id="simons"></div>
-<div id="pads">
-<div class="pad" style="background:#ffd93d" onclick="tapPad(0)">🍋</div>
-<div class="pad" style="background:#ffb3c1" onclick="tapPad(1)">❤️</div>
-<div class="pad" style="background:#b5e48c" onclick="tapPad(2)">🍏</div>
-<div class="pad" style="background:#a2d2ff" onclick="tapPad(3)">🫐</div>
-</div>
-<button class="reset" onclick="startSimon()">Start game</button></div>
-<div id="word" class="screen"><button class="back" onclick="show('home')">← All games</button>
-<h2>🔤 Word Guess</h2><div class="status" id="words"></div>
-<div id="wordsetup">
-<input id="wordinput" type="password" placeholder="Type secret word" autocomplete="off">
-<button class="reset" onclick="startWord()">Hide it &amp; start guessing</button>
-</div>
-<div id="wordplay" style="display:none">
-<div id="wordshow"></div><div id="letters"></div>
-</div>
-<button class="reset" onclick="resetWord()">New word</button></div>
-<script>
-function show(id){document.querySelectorAll('#home,.screen').forEach(e=>e.style.display='none');document.getElementById(id).style.display='block';scrollTo(0,0)}
-const other=p=>p=='🍋'?'❤️':'🍋';
-let g,turn,over,msg;
-function resetC4(){g=Array.from({length:6},()=>Array(7).fill(''));turn='🍋';over=false;drawC4()}
-function drawC4(){c4board.innerHTML='';for(let r=0;r<6;r++)for(let c=0;c<7;c++){let d=document.createElement('div');d.className='cell';d.textContent=g[r][c];d.onclick=()=>drop(c);c4board.appendChild(d)}c4s.textContent=over?msg:turn+"'s turn"}
-function drop(c){if(over)return;for(let r=5;r>=0;r--)if(!g[r][c]){g[r][c]=turn;if(winC(r,c)){over=true;msg=turn+' wins! 🎉'}else if(g[0].every(x=>x)){over=true;msg="It's a draw! 🤝"}else turn=other(turn);drawC4();return}}
-function winC(r,c){let p=g[r][c];for(let[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let n=1;for(let s of[1,-1]){let R=r+dr*s,C=c+dc*s;while(R>=0&&R<6&&C>=0&&C<7&&g[R][C]==p){n++;R+=dr*s;C+=dc*s}}if(n>=4)return true}return false}
-let t,tTurn,tOver;
-function resetTTT(){t=Array(9).fill('');tTurn='🍋';tOver=false;drawTTT()}
-function drawTTT(m){tttboard.innerHTML='';t.forEach((v,i)=>{let d=document.createElement('div');d.className='ttt';d.textContent=v;d.onclick=()=>tapTTT(i);tttboard.appendChild(d)});ttts.textContent=m||tTurn+"'s turn"}
-function tapTTT(i){if(tOver||t[i])return;t[i]=tTurn;let L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];if(L.some(l=>l.every(x=>t[x]==tTurn))){tOver=true;drawTTT(tTurn+' wins! 🎉')}else if(t.every(x=>x)){tOver=true;drawTTT("It's a draw! 🤝")}else{tTurn=other(tTurn);drawTTT()}}
-let cards,memOpen,mTurn,score,lock,pairs=8;
-function setMem(p,btn){pairs=p;document.querySelectorAll('.opt').forEach(b=>b.classList.remove('on'));btn.classList.add('on');resetMem()}
-function resetMem(){let p=['🍓','🍇','🍊','🍎','🍐','🍒','🥝','🍍','🍑','🍉','🥭','🍌','🫐','🍈','🥥','🍏','🍋','🌰'].slice(0,pairs);cards=[...p,...p].sort(()=>Math.random()-.5).map(x=>({p:x,o:false,d:false}));memOpen=[];mTurn='🍋';score={'🍋':0,'❤️':0};lock=false;memboard.style.gridTemplateColumns='repeat('+(pairs>8?6:4)+',1fr)';drawMem()}
-function drawMem(m){memboard.innerHTML='';cards.forEach((c,i)=>{let d=document.createElement('div');d.className='card'+(c.d?' done':c.o?' open':'');d.textContent=c.o||c.d?c.p:'🍋';d.onclick=()=>flip(i);memboard.appendChild(d)});mems.textContent=m||mTurn+" to play • 🍋 "+score['🍋']+" - "+score['❤️']+" ❤️"}
-function flip(i){let c=cards[i];if(lock||c.o||c.d)return;c.o=true;memOpen.push(i);drawMem();if(memOpen.length<2)return;let[a,b]=memOpen;memOpen=[];if(cards[a].p==cards[b].p){cards[a].d=cards[b].d=true;score[mTurn]++;if(cards.every(x=>x.d))drawMem(score['🍋']==score['❤️']?"Draw! 🤝":(score['🍋']>score['❤️']?'🍋':'❤️')+" wins! 🎉 "+score['🍋']+" - "+score['❤️']);else drawMem(mTurn+" found a pair, go again!")}else{lock=true;setTimeout(()=>{cards[a].o=cards[b].o=false;mTurn=other(mTurn);lock=false;drawMem()},900)}}
-let hE,vE,boxes,dTurn,dScore;
-function resetDots(){hE=Array.from({length:5},()=>Array(4).fill(false));vE=Array.from({length:4},()=>Array(5).fill(false));boxes=Array.from({length:4},()=>Array(4).fill(''));dTurn='🍋';dScore={'🍋':0,'❤️':0};drawDots()}
-function drawDots(m){let cols='12px 1fr '.repeat(4)+'12px';dotsboard.style.gridTemplateColumns=cols;dotsboard.style.gridTemplateRows=cols;dotsboard.innerHTML='';
-for(let r=0;r<9;r++)for(let c=0;c<9;c++){let d=document.createElement('div');
-if(r%2==0&&c%2==0)d.className='dot';
-else if(r%2==0){let R=r/2,C=(c-1)/2;d.className='hedge'+(hE[R][C]?' on':'');d.onclick=()=>tapEdge('h',R,C)}
-else if(c%2==0){let R=(r-1)/2,C=c/2;d.className='vedge'+(vE[R][C]?' on':'');d.onclick=()=>tapEdge('v',R,C)}
-else{d.className='box';d.textContent=boxes[(r-1)/2][(c-1)/2]}
-dotsboard.appendChild(d)}
-dotss.textContent=m||dTurn+" to play • 🍋 "+dScore['🍋']+" - "+dScore['❤️']+" ❤️"}
-function tapEdge(type,r,c){if(type=='h'){if(hE[r][c])return;hE[r][c]=true}else{if(vE[r][c])return;vE[r][c]=true}
-let got=0;for(let R=0;R<4;R++)for(let C=0;C<4;C++)if(!boxes[R][C]&&hE[R][C]&&hE[R+1][C]&&vE[R][C]&&vE[R][C+1]){boxes[R][C]=dTurn;dScore[dTurn]++;got++}
-if(dScore['🍋']+dScore['❤️']==16){drawDots(dScore['🍋']==dScore['❤️']?"Draw! 🤝 8 - 8":(dScore['🍋']>dScore['❤️']?'🍋':'❤️')+" wins! 🎉 "+dScore['🍋']+" - "+dScore['❤️']);return}
-if(!got)dTurn=other(dTurn);drawDots(got?dTurn+" claimed a box, go again!":null)}
-  let rPick,rTurn,rScore;
-function resetRPS(){rPick=null;rTurn='🍋';rScore={'🍋':0,'❤️':0};drawRPS()}
-function drawRPS(m){rpss.innerHTML=m||rTurn+" pick in secret, then pass the device 📱"}
-function pickRPS(p){if(!rPick){rPick=p;rTurn='❤️';drawRPS("🍋 has picked. Pass to ❤️, no peeking! 🙈");return}
-let a=rPick,b=p;rPick=null;rTurn='🍋';
-let beats={'✊':'✌️','✋':'✊','✌️':'✋'},result;
-if(a==b)result="Both picked "+a+", draw!";
-else if(beats[a]==b){rScore['🍋']++;result="🍋 "+a+" beats ❤️ "+b}
-else{rScore['❤️']++;result="❤️ "+b+" beats 🍋 "+a}
-if(rScore['🍋']==5||rScore['❤️']==5){drawRPS(result+"<br>🏆 "+(rScore['🍋']==5?'🍋':'❤️')+" wins the match!");rScore={'🍋':0,'❤️':0}}
-else drawRPS(result+"<br>🍋 "+rScore['🍋']+" - "+rScore['❤️']+" ❤️ • 🍋 pick again")}
-let boats,shots,sTurn,sPhase,sPick;
-function resetShip(){boats={'🍋':[],'❤️':[]};shots={'🍋':[],'❤️':[]};sTurn='🍋';sPhase='hide';sPick=[];shipbtn.onclick=shipNext;drawShip()}
-function drawShip(m){shipboard.innerHTML='';
-for(let i=0;i<36;i++){let d=document.createElement('div');d.className='ship';
-if(sPhase=='hide'){d.textContent=sPick.includes(i)?'🚢':'🌊';d.onclick=()=>{sPick=sPick.includes(i)?sPick.filter(x=>x!=i):sPick.length<5?[...sPick,i]:sPick;drawShip()}}
-else{let foe=other(sTurn),shot=shots[sTurn].includes(i);d.textContent=shot?(boats[foe].includes(i)?'💥':'💧'):'🌊';d.onclick=()=>shoot(i)}
-shipboard.appendChild(d)}
-document.getElementById('ships').textContent=m||(sPhase=='hide'?sTurn+" hide 5 boats ("+sPick.length+"/5)":sTurn+" fire! Tap a square 🎯");
-shipbtn.textContent=sPhase=='hide'?'Done hiding':sPhase=='over'?'Play again':'Pass the device 📱';
-shipbtn.style.display=(sPhase=='hide'||sPhase=='pass'||sPhase=='over')?'inline-block':'none'}
-function shipNext(){
-if(sPhase=='hide'){if(sPick.length<5){drawShip('Pick 5 squares first! ('+sPick.length+'/5)');return}
-boats[sTurn]=sPick;sPick=[];
-if(sTurn=='🍋'){sTurn='❤️';drawShip("Pass to ❤️ to hide their boats 🙈")}
-else{sTurn='🍋';sPhase='fire';drawShip("Pass to 🍋. Battle stations! 🚢")}return}
-if(sPhase=='pass'){sTurn=other(sTurn);sPhase='fire';drawShip()}}
-function shoot(i){if(sPhase!='fire'||shots[sTurn].includes(i))return;
-shots[sTurn].push(i);let foe=other(sTurn),hit=boats[foe].includes(i);
-let hits=shots[sTurn].filter(x=>boats[foe].includes(x)).length;
-if(hits==5){sPhase='over';drawShip(sTurn+" sank all 5 boats and wins! 🏆");shipbtn.onclick=resetShip;return}
-sPhase='pass';drawShip(hit?'💥 HIT! Pass to '+foe:'💧 Miss. Pass to '+foe)}
-let seq,siTurn,siPhase,siPos;
-function resetSimon(){seq=[];siTurn='🍋';siPhase='idle';simons.textContent='Press Start. Copy the pattern, then add one of your own!'}
-function light(i){let p=document.querySelectorAll('.pad')[i];p.classList.add('lit');setTimeout(()=>p.classList.remove('lit'),420)}
-function playSeq(done){siPhase='watch';simons.textContent='👀 Watch carefully...';
-seq.forEach((n,i)=>setTimeout(()=>light(n),650*(i+1)));
-setTimeout(done,650*(seq.length+1))}
-function startSimon(){seq=[Math.floor(Math.random()*4)];siTurn='🍋';
-playSeq(()=>{siPhase='copy';siPos=0;simons.textContent=siTurn+' copy the pattern!'})}
-function tapPad(i){light(i);
-if(siPhase=='copy'){if(i!=seq[siPos]){siPhase='idle';simons.textContent='❌ Wrong! '+other(siTurn)+' wins! 🏆 Pattern was '+seq.length+' long';return}
-siPos++;if(siPos==seq.length){siPhase='add';simons.textContent='✅ '+siTurn+' tap one extra to add to the pattern'}}
-else if(siPhase=='add'){seq.push(i);siTurn=other(siTurn);
-playSeq(()=>{siPhase='copy';siPos=0;simons.textContent=siTurn+' copy all '+seq.length+'!'})}}
-let secret,guessed,wrong;
-function resetWord(){secret='';guessed=[];wrong=0;wordsetup.style.display='block';wordplay.style.display='none';wordinput.value='';words.textContent='One player types a secret word, then passes the device 🙈'}
-function startWord(){let w=wordinput.value.trim().toUpperCase().replace(/[^A-Z]/g,'');
-if(w.length<3){words.textContent='Word needs at least 3 letters!';return}
-secret=w;guessed=[];wrong=0;wordsetup.style.display='none';wordplay.style.display='block';drawWord()}
-function drawWord(m){wordshow.textContent=secret.split('').map(c=>guessed.includes(c)?c:'_').join(' ');
-letters.innerHTML='';'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(c=>{
-let b=document.createElement('button');b.textContent=c;b.disabled=guessed.includes(c);
-b.onclick=()=>guess(c);letters.appendChild(b)});
-words.textContent=m||'🍋'.repeat(6-wrong)+'  '+wrong+' wrong of 6'}
-function guess(c){guessed.push(c);if(!secret.includes(c))wrong++;
-if(secret.split('').every(x=>guessed.includes(x)))drawWord('🎉 You got it: '+secret+'!');
-else if(wrong>=6)drawWord('💀 Out of lemons! The word was '+secret);
-else drawWord()}
-resetC4();resetTTT();resetMem();resetDots();resetRPS();resetShip();resetSimon();resetWord();
-</script>
-</body>
-</html>
+<h2>✊ Rock Paper Scissors</h2><div class="status" id="rpss"></
