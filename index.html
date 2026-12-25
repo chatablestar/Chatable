@@ -2,59 +2,86 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lemonade Moments 🍋</title>
 <style>
-  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-  body{margin:0;min-height:100vh;color:#3a2e00;text-align:center;padding:28px 16px 48px;
-    background:linear-gradient(180deg,#fff8d6 0%,#fffbe6 45%,#fff3b0 100%)}
-  h1{margin:6px 0 6px;font-size:clamp(34px,7vw,54px);letter-spacing:-.5px}
-  h2{font-size:clamp(26px,5vw,38px);margin:8px 0}
-  .lemon{font-size:clamp(64px,14vw,96px);line-height:1;
-    filter:drop-shadow(0 10px 14px rgba(212,160,0,.35))}
-  .tag{color:#7a6a2f;margin:0 0 26px;font-size:clamp(16px,3vw,20px);line-height:1.5}
-  .foot{color:#9a8a4f;margin-top:30px;font-size:14px;line-height:1.6}
-  .menu{display:flex;flex-direction:column;gap:14px;max-width:400px;margin:0 auto}
-  button{cursor:pointer;border:none;border-radius:20px}
-  .gameBtn{background:rgba(255,255,255,.92);border:2px solid #ffd93d;
-    padding:20px 16px;font-size:20px;font-weight:800;color:#3a2e00;
-    box-shadow:0 6px 18px rgba(212,160,0,.18);transition:transform .1s}
-  .gameBtn small{display:block;font-size:14px;font-weight:600;color:#9a8a4f;margin-top:5px}
-  .gameBtn:active{transform:scale(.97)}
-  .screen{display:none;max-width:440px;margin:0 auto}
-  .back{background:rgba(255,255,255,.8);border:2px solid #ffe066;color:#8a6d00;
-    font-size:15px;font-weight:800;padding:9px 18px;border-radius:999px}
-  .status{font-size:21px;font-weight:800;min-height:30px;margin:14px 0}
-  .reset{background:#ffd93d;color:#3a2e00;padding:14px 30px;font-size:17px;
-    font-weight:800;margin-top:18px;box-shadow:0 6px 16px rgba(212,160,0,.3)}
-  .reset:active{transform:scale(.97)}
-  /* Connect 4 */
-  #c4board{background:linear-gradient(180deg,#5aa2e6,#3f7fc4);padding:12px;
-    border-radius:22px;display:grid;grid-template-columns:repeat(7,1fr);gap:7px;
-    box-shadow:0 10px 24px rgba(63,127,196,.35)}
-  .cell{background:#fff8d6;aspect-ratio:1;border-radius:50%;display:flex;
-    align-items:center;justify-content:center;font-size:clamp(20px,7vw,38px)}
-  /* Tic Tac Toe */
-  #tttboard{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .ttt{background:rgba(255,255,255,.92);border:2px solid #ffd93d;aspect-ratio:1;
-    border-radius:20px;font-size:clamp(48px,13vw,72px);display:flex;
-    align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(212,160,0,.15)}
-  /* Memory */
-  #memboard{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  .card{background:linear-gradient(180deg,#ffe066,#ffd93d);aspect-ratio:1;
-    border-radius:16px;font-size:clamp(30px,9vw,44px);display:flex;
-    align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(212,160,0,.25)}
-  .card.open{background:#fff;border:2px solid #ffd93d}
-  .card.done{background:#e6f7e6;opacity:.55;box-shadow:none}
-  /* Tablet and bigger */
-  @media (min-width:700px){
-    .menu{flex-direction:row;max-width:860px}
-    .gameBtn{flex:1;padding:30px 18px;font-size:23px}
-    .screen{max-width:560px}
-  }
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;min-height:100vh;color:#3a2e00;text-align:center;padding:28px 16px 48px;background:linear-gradient(180deg,#fff8d6,#fff3b0)}
+h1{margin:6px 0;font-size:clamp(34px,7vw,54px)}
+h2{font-size:clamp(26px,5vw,38px)}
+.lemon{font-size:clamp(64px,14vw,96px);line-height:1}
+.tag{color:#7a6a2f;font-size:clamp(16px,3vw,20px);line-height:1.5}
+.foot{color:#9a8a4f;margin-top:30px;font-size:14px;line-height:1.6}
+.menu{display:flex;flex-direction:column;gap:14px;max-width:400px;margin:26px auto 0}
+button{cursor:pointer;border:none;border-radius:20px}
+.gameBtn{background:#fff;border:2px solid #ffd93d;padding:20px;font-size:20px;font-weight:800;color:#3a2e00;box-shadow:0 6px 18px rgba(212,160,0,.18)}
+.gameBtn small{display:block;font-size:14px;color:#9a8a4f;margin-top:5px}
+.gameBtn:active,.reset:active{transform:scale(.97)}
+.screen{display:none;max-width:440px;margin:0 auto}
+.back{background:#fff;border:2px solid #ffe066;color:#8a6d00;font-weight:800;padding:9px 18px;border-radius:999px}
+.status{font-size:21px;font-weight:800;min-height:30px;margin:14px 0}
+.reset{background:#ffd93d;padding:14px 30px;font-size:17px;font-weight:800;margin-top:18px}
+#c4board{background:linear-gradient(180deg,#5aa2e6,#3f7fc4);padding:12px;border-radius:22px;display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.cell{background:#fff8d6;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,7vw,38px)}
+#tttboard{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ttt{background:#fff;border:2px solid #ffd93d;aspect-ratio:1;border-radius:20px;font-size:clamp(48px,13vw,72px);display:flex;align-items:center;justify-content:center}
+#memboard{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{background:linear-gradient(180deg,#ffe066,#ffd93d);aspect-ratio:1;border-radius:16px;font-size:clamp(30px,9vw,44px);display:flex;align-items:center;justify-content:center}
+.card.open{background:#fff;border:2px solid #ffd93d}
+.card.done{background:#e6f7e6;opacity:.55}
+@media(min-width:700px){.menu{flex-direction:row;max-width:860px}.gameBtn{flex:1;padding:30px 18px;font-size:23px}.screen{max-width:560px}}
 </style>
 </head>
 <body>
-
 <div id="home">
-  <div class="lemon">
+<div class="lemon">🍋</div>
+<h1>Lemonade Moments</h1>
+<p class="tag">Play together. Have fun together.<br>Two players, one phone.</p>
+<div class="menu">
+<button class="gameBtn" onclick="show('c4')">🍋 vs ❤️ Connect 4<small>Four in a row wins</small></button>
+<button class="gameBtn" onclick="show('ttt')">🍋 Tic Tac Toe ❤️<small>Quick classic</small></button>
+<button class="gameBtn" onclick="show('mem')">🧠 Memory Pairs<small>Find the matching fruit</small></button>
+</div>
+<p class="foot">No accounts. No strangers.<br>Just you and someone you love.</p>
+</div>
+
+<div id="c4" class="screen">
+<button class="back" onclick="show('home')">← All games</button>
+<h2>🍋 vs ❤️ Connect 4</h2><div class="status" id="c4s"></div>
+<div id="c4board"></div>
+<button class="reset" onclick="resetC4()">Play again</button>
+</div>
+
+<div id="ttt" class="screen">
+<button class="back" onclick="show('home')">← All games</button>
+<h2>🍋 Tic Tac Toe ❤️</h2><div class="status" id="ttts"></div>
+<div id="tttboard"></div>
+<button class="reset" onclick="resetTTT()">Play again</button>
+</div>
+
+<div id="mem" class="screen">
+<button class="back" onclick="show('home')">← All games</button>
+<h2>🧠 Memory Pairs</h2><div class="status" id="mems"></div>
+<div id="memboard"></div>
+<button class="reset" onclick="resetMem()">Shuffle &amp; play again</button>
+</div>
+
+<script>
+function show(id){document.querySelectorAll('#home,.screen').forEach(e=>e.style.display='none');document.getElementById(id).style.display='block';scrollTo(0,0)}
+let g,turn,over,msg;
+function resetC4(){g=Array.from({length:6},()=>Array(7).fill(''));turn='🍋';over=false;drawC4()}
+function drawC4(){let b=document.getElementById('c4board');b.innerHTML='';for(let r=0;r<6;r++)for(let c=0;c<7;c++){let d=document.createElement('div');d.className='cell';d.textContent=g[r][c];d.onclick=()=>drop(c);b.appendChild(d)}document.getElementById('c4s').textContent=over?msg:turn+"'s turn"}
+function drop(c){if(over)return;for(let r=5;r>=0;r--)if(!g[r][c]){g[r][c]=turn;if(win(r,c)){over=true;msg=turn+' wins! 🎉'}else if(g[0].every(x=>x)){over=true;msg="It's a draw! 🤝"}else turn=turn=='🍋'?'❤️':'🍋';drawC4();return}}
+function win(r,c){let p=g[r][c];for(let[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let n=1;for(let s of[1,-1]){let R=r+dr*s,C=c+dc*s;while(R>=0&&R<6&&C>=0&&C<7&&g[R][C]==p){n++;R+=dr*s;C+=dc*s}}if(n>=4)return true}return false}
+let t,tTurn,tOver;
+function resetTTT(){t=Array(9).fill('');tTurn='🍋';tOver=false;drawTTT()}
+function drawTTT(m){let b=document.getElementById('tttboard');b.innerHTML='';t.forEach((v,i)=>{let d=document.createElement('div');d.className='ttt';d.textContent=v;d.onclick=()=>tap(i);b.appendChild(d)});document.getElementById('ttts').textContent=m||tTurn+"'s turn"}
+function tap(i){if(tOver||t[i])return;t[i]=tTurn;let L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];if(L.some(l=>l.every(x=>t[x]==tTurn))){tOver=true;drawTTT(tTurn+' wins! 🎉')}else if(t.every(x=>x)){tOver=true;drawTTT("It's a draw! 🤝")}else{tTurn=tTurn=='🍋'?'❤️':'🍋';drawTTT()}}
+let cards,open,mTurn,score,lock;
+function resetMem(){let p=['🍓','🍇','🍊','🍎','🍐','🍒','🥝','🍍'];cards=[...p,...p].sort(()=>Math.random()-.5).map(x=>({p:x,o:false,d:false}));open=[];mTurn='🍋';score={'🍋':0,'❤️':0};lock=false;drawMem()}
+function drawMem(m){let b=document.getElementById('memboard');b.innerHTML='';cards.forEach((c,i)=>{let d=document.createElement('div');d.className='card'+(c.d?' done':c.o?' open':'');d.textContent=c.o||c.d?c.p:'🍋';d.onclick=()=>flip(i);b.appendChild(d)});document.getElementById('mems').textContent=m||mTurn+" to play • 🍋 "+score['🍋']+" - "+score['❤️']+" ❤️"}
+function flip(i){let c=cards[i];if(lock||c.o||c.d)return;c.o=true;open.push(i);drawMem();if(open.length<2)return;let[a,b]=open;open=[];if(cards[a].p==cards[b].p){cards[a].d=cards[b].d=true;score[mTurn]++;if(cards.every(x=>x.d))drawMem(score['🍋']==score['❤️']?"Draw! 🤝":(score['🍋']>score['❤️']?'🍋':'❤️')+" wins! 🎉 "+score['🍋']+" - "+score['❤️']);else drawMem(mTurn+" found a pair, go again!")}else{lock=true;setTimeout(()=>{cards[a].o=cards[b].o=false;mTurn=mTurn=='🍋'?'❤️':'🍋';lock=false;drawMem()},900)}}
+resetC4();resetTTT();resetMem();
+</script>
+</body>
+</html>
