@@ -21,271 +21,45 @@ h1{margin:8px 0;font-size:34px}
 .colbtn{font-size:18px;min-width:0;background:transparent;color:#ffe135;border:0;padding:2px 0;cursor:pointer}
 button.big{padding:15px 30px;font-size:19px;font-weight:bold;border-radius:999px;border:0;background:#ffe135;color:#111;cursor:pointer;margin:8px}
 button.bot{padding:12px 22px;font-size:17px;font-weight:bold;border-radius:999px;border:2px solid #ffe135;background:transparent;color:#ffe135;cursor:pointer;margin:5px}
+button.menu{padding:12px 24px;font-size:17px;font-weight:bold;border-radius:999px;border:2px solid #888;background:transparent;color:#ddd;cursor:pointer;margin:8px}
 input{padding:13px;font-size:17px;border-radius:999px;border:0;text-align:center;width:min(280px,80%)}
 #board2{width:min(430px,100%);margin:20px auto;text-align:left;background:#222;border-radius:18px;padding:16px 22px}
 #board2 h2{margin:4px 0 10px;text-align:center}
-#board2 div{display:flex;justify-content:space-between;padding:5px 0;font-size:17px}
-a{color:#aaa}
+#leaders>div{display:flex;justify-content:space-between;padding:5px 0;font-size:17px}
 </style></head><body>
 <h1>🍋 vs ❤️</h1>
 <div id="score"></div>
 <div id="namebox" style="display:none">
   <p>Pick a username for the leaderboard:</p>
-  <input id="name" maxlength="16" placeholder="3-16 letters, numbers, _">
+  <input id="name" maxlength="20" placeholder="e.g. Average Joe">
   <br><button class="big" onclick="saveName()">Save username</button>
 </div>
 <div><span id="status">Connect 4. First to 4 in a row wins.</span></div>
 <div id="timerwrap"><div id="timerbar"></div></div>
 <div id="menu">
-  <button class="big" onclick="startHuman()">Play a stranger</button>
-  <div id="botbox">
-    <p>Or play the bot:</p>
-    <button class="bot" onclick="startBot('easy')">Easy · 1pt</button>
-    <button class="bot" onclick="startBot('medium')">Medium · 3pts</button>
-    <button class="bot" onclick="startBot('hard')">Hard · 5pts</button>
-  </div>
+  <button class="big" id="playbtn" onclick="startHuman()">Play a stranger</button>
+  <p>Or play the bot:</p>
+  <button class="bot" onclick="startBot('easy')">Easy · 1pt</button>
+  <button class="bot" onclick="startBot('medium')">Medium · 3pts</button>
+  <button class="bot" onclick="startBot('hard')">Hard · 5pts</button>
 </div>
 <div id="board" style="display:none"></div>
-<button class="big" id="next" style="display:none" onclick="nextGame()">Next player</button>
+<div>
+  <button class="menu" id="menubtn" style="display:none" onclick="nextGame()">🏠 Games menu</button>
+  <button class="big" id="next" style="display:none" onclick="nextGame()">Next player</button>
+</div>
 <div id="board2"><h2>🏆 Leaderboard</h2><div id="leaders">Loading...</div></div>
 <script>
 let db,me,room=null,moves=[],lock=false,shown=0,awarded=false,claimedFor=-1,scoreShown=false;
-let mode=null,botLevel=null,waitingSince=0,botOffered=false;
+let mode=null,botLevel=null,waitingSince=0,botOffered=false,oppName='Stranger';
 const $=id=>document.getElementById(id);
 init();
+async function loadOpp(){
+  if(!room||!room.user_b)return;
+  const oppId=me===room.user_a?room.user_b:room.user_a;
+  const {data}=await db.from('game_scores').select('username').eq('user_id',oppId).maybeSingle();
+  if(data&&data.username&&oppName!==data.username){oppName=data.username;draw();}
+}
 async function init(){
   const html=await (await fetch('index.html')).text();
-  const url=html.match(/https:\/\/[a-z]+\.supabase\.co/)[0];
-  const key=html.match(/sb_publishable_[A-Za-z0-9_-]+/)[0];
-  db=supabase.createClient(url,key);
-  const {data}=await db.auth.signInAnonymously();
-  me=data.user.id;
-  if(!localStorage.username)$('namebox').style.display='block';
-  loadScore(); loadLeaders();
-  setInterval(findMatch,1000); setInterval(tick,250);
-}
-async function saveName(){
-  const n=$('name').value.trim();
-  const {data}=await db.rpc('set_username',{p_name:n});
-  if(data==='ok'){localStorage.username=n;$('namebox').style.display='none';loadScore();loadLeaders();}
-  else if(data==='taken')alert('That username is taken, try another.');
-  else alert('Use 3-16 letters, numbers or underscores.');
-}
-async function loadScore(){
-  const {data}=await db.from('game_scores').select('*').eq('user_id',me).maybeSingle();
-  const who=localStorage.username?localStorage.username+' · ':'';
-  $('score').textContent=data?who+'🏆 '+data.points+' points · '+data.wins+'W '+data.losses+'L':who+'🏆 0 points';
-}
-async function loadLeaders(){
-  const {data}=await db.from('game_scores').select('username,points,wins')
-    .not('username','is',null).order('points',{ascending:false}).limit(10);
-  $('leaders').innerHTML=(data&&data.length)?data.map((r,i)=>
-    '<div><span>'+(i+1)+'. '+r.username+'</span><span>'+r.points+' pts</span></div>').join('')
-    :'No players yet. Be the first!';
-}
-function ageOk(){
-  if(localStorage.age18)return true;
-  if(confirm('18+ only. Are you 18 or older?')){localStorage.age18=1;return true;}
-  return false;
-}
-async function startHuman(){
-  if(!ageOk()||!db)return;
-  mode='human'; $('menu').style.display='none';
-  $('status').textContent='Finding your opponent...';
-  waitingSince=Date.now();
-  findMatch();
-}
-async function startBot(level){
-  if(!ageOk()||!db)return;
-  if(room&&!room.finished)await db.rpc('quit_game',{p_room:room.id});
-  mode='bot'; botLevel=level; room=null; moves=[]; shown=0; awarded=false;
-  $('menu').style.display='none';
-  $('board').style.display='grid';
-  $('next').style.display='inline-block'; $('next').textContent='New game';
-  draw();
-}
-async function findMatch(){
-  if(mode!=='human')return;
-  if(room){sync();return;}
-  const {data}=await db.rpc('find_game_match');
-  if(data&&data.id){room=data;$('board').style.display='grid';
-    $('next').style.display='inline-block';draw();}
-}
-async function sync(){
-  const {data:r}=await db.from('game_rooms').select('*').eq('id',room.id).maybeSingle();
-  if(r)room=r;
-  const {data}=await db.from('game_moves').select('*').eq('room_id',room.id).order('id');
-  if(data)moves=data;
-  if(!room.user_b&&!botOffered&&Date.now()-waitingSince>15000){
-    botOffered=true;
-    $('status').textContent='No stranger yet. Keep waiting, or play the bot below.';
-    $('menu').style.display='block';
-    document.querySelector('#menu .big').style.display='none';
-  }
-  draw();
-}
-function boardState(){
-  const b=Array.from({length:6},()=>Array(7).fill(null));
-  const pos=Array.from({length:6},()=>Array(7).fill(-1));
-  moves.forEach((m,i)=>{for(let r=5;r>=0;r--){if(b[r][m.col]===null){b[r][m.col]=i%2;pos[r][m.col]=i;break;}}});
-  return {b,pos};
-}
-function winLine(b){
-  const dirs=[[0,1],[1,0],[1,1],[1,-1]];
-  for(let r=0;r<6;r++)for(let c=0;c<7;c++){const v=b[r][c];if(v===null)continue;
-    for(const [dr,dc] of dirs){const cells=[[r,c]];
-      for(let k=1;k<4;k++){const rr=r+dr*k,cc=c+dc*k;
-        if(rr<0||rr>5||cc<0||cc>6||b[rr][cc]!==v)break;cells.push([rr,cc]);}
-      if(cells.length===4)return {v,cells};}}
-  return null;
-}
-function over(){
-  const {b}=boardState();
-  return (room&&room.finished)||winLine(b)||moves.length===42;
-}
-function draw(){
-  if(!mode)return;
-  const {b,pos}=boardState(),wl=winLine(b);
-  const winSet=new Set(wl?wl.cells.map(x=>x[0]+','+x[1]):[]);
-  const myPiece=mode==='bot'?0:(me===room.user_a?0:1);
-  const turnPiece=moves.length%2,myTurn=turnPiece===myPiece;
-  const s=$('status');
-  if(wl&&mode==='bot'){
-    if(wl.v===0){s.textContent='You beat the bot! 🎉';
-      if(!awarded){awarded=true;
-        db.rpc('award_bot_win',{p_level:botLevel}).then(({data})=>{
-          s.textContent=data>0?'You beat the bot! +'+data+' points 🎉':'You beat the bot! Daily bot cap reached.';
-          loadScore();loadLeaders();});}
-    }else s.textContent='Bot wins! 🤖';
-  }else if(wl){
-    s.textContent=wl.v===myPiece?'You win! +10 points 🎉':'Stranger wins!';
-    if(wl.v===myPiece&&!awarded){awarded=true;
-      db.rpc('award_win',{p_room:room.id}).then(()=>setTimeout(()=>{loadScore();loadLeaders();},600));}
-  }else if(room&&room.finished&&room.winner){
-    s.textContent=room.winner===me?'Stranger left or timed out. +10 points 🎉':'Game over. Stranger gets +10 points';
-    if(!scoreShown){scoreShown=true;setTimeout(()=>{loadScore();loadLeaders();},600);}
-  }else if(moves.length===42){
-    s.textContent="It's a draw!";
-  }else if(mode==='human'&&!room.user_b){
-    if(!botOffered)s.textContent='Waiting for a stranger...';
-  }else if(mode==='bot'){
-    s.textContent=myTurn?'Your turn 🍋':'Bot thinking... ❤️';
-  }else{
-    s.textContent=(myTurn?'Your turn ':'Their turn ')+(turnPiece===0?'🍋':'❤️');
-  }
-  s.className=(myTurn&&!over()&&(mode==='bot'||room.user_b))?'mine':'';
-  $('timerwrap').style.display=(mode==='human'&&room.user_b&&!over())?'block':'none';
-  const newest=moves.length>shown?moves.length-1:-1;
-  shown=moves.length;
-  let h='';
-  for(let c=0;c<7;c++)h+='<button class="colbtn" onclick="drop('+c+')">⬇️</button>';
-  for(let r=0;r<6;r++)for(let c=0;c<7;c++){
-    const cls=pos[r][c]===newest?' class="new"':'';
-    h+='<div class="cell'+(winSet.has(r+','+c)?' win':'')+'" onclick="drop('+c+')">'+(b[r][c]===0?'<span'+cls+'>🍋</span>':b[r][c]===1?'<span'+cls+'>❤️</span>':'')+'</div>';
-  }
-  $('board').innerHTML=h;
-  tick();
-}
-function tick(){
-  if(mode!=='human'||!room||!room.user_b||over()||!room.turn_started_at)return;
-  const left=30-(Date.now()-new Date(room.turn_started_at).getTime())/1000;
-  const bar=$('timerbar');
-  bar.style.width=Math.max(0,Math.min(100,left/30*100))+'%';
-  bar.className=left<10?'low':'';
-  if(left<=0&&claimedFor!==moves.length){
-    claimedFor=moves.length;
-    db.rpc('claim_timeout',{p_room:room.id}).then(()=>sync());
-  }
-}
-async function drop(col){
-  if(lock||over())return;
-  const {b}=boardState();
-  if(b[0][col]!==null)return;
-  if(mode==='bot'){
-    if(moves.length%2!==0)return;
-    moves.push({col:col});draw();
-    if(!over())setTimeout(botMove,550);
-    return;
-  }
-  if(!room.user_b)return;
-  lock=true; await sync();
-  const st=boardState();
-  const myPiece=me===room.user_a?0:1;
-  if(!over()&&room.user_b&&st.b[0][col]===null&&moves.length%2===myPiece){
-    await db.from('game_moves').insert({room_id:room.id,player:me,col:col});
-    await sync();
-  }
-  lock=false;
-}
-function validCols(b){const v=[];for(let c=0;c<7;c++)if(b[0][c]===null)v.push(c);return v;}
-function playOn(b,col,piece){
-  const nb=b.map(r=>r.slice());
-  for(let r=5;r>=0;r--)if(nb[r][col]===null){nb[r][col]=piece;break;}
-  return nb;
-}
-function botMove(){
-  if(over())return;
-  const {b}=boardState(),valid=validCols(b);
-  let col;
-  if(botLevel==='easy'&&Math.random()<0.7){
-    col=valid[Math.floor(Math.random()*valid.length)];
-  }else if(botLevel==='hard'){
-    col=bestCol(b);
-  }else{
-    col=valid.find(c=>winLine(playOn(b,c,1)));
-    if(col===undefined)col=valid.find(c=>winLine(playOn(b,c,0)));
-    if(col===undefined){const pref=[3,2,4,1,5,0,6].filter(c=>valid.includes(c));
-      col=pref[Math.floor(Math.random()*Math.min(3,pref.length))];}
-  }
-  moves.push({col:col});draw();
-}
-function scoreBoard(b){
-  const wl=winLine(b);
-  if(wl)return wl.v===1?100000:-100000;
-  let s=0;const dirs=[[0,1],[1,0],[1,1],[1,-1]];
-  for(let r=0;r<6;r++)for(let c=0;c<7;c++){
-    if(b[r][c]===1&&c===3)s+=6;
-    for(const [dr,dc] of dirs){
-      let mine=0,theirs=0,empty=0,ok=true;
-      for(let k=0;k<4;k++){const rr=r+dr*k,cc=c+dc*k;
-        if(rr<0||rr>5||cc<0||cc>6){ok=false;break;}
-        if(b[rr][cc]===1)mine++;else if(b[rr][cc]===0)theirs++;else empty++;}
-      if(!ok)continue;
-      if(mine===3&&empty===1)s+=120;
-      else if(mine===2&&empty===2)s+=12;
-      if(theirs===3&&empty===1)s-=110;
-      else if(theirs===2&&empty===2)s-=10;
-    }
-  }
-  return s;
-}
-function minimax(b,depth,alpha,beta,maxing){
-  const wl=winLine(b),valid=validCols(b);
-  if(wl||depth===0||!valid.length)return scoreBoard(b)+(wl?(wl.v===1?depth:-depth)*1000:0);
-  if(maxing){let best=-Infinity;
-    for(const c of valid){best=Math.max(best,minimax(playOn(b,c,1),depth-1,alpha,beta,false));
-      alpha=Math.max(alpha,best);if(beta<=alpha)break;}
-    return best;
-  }else{let best=Infinity;
-    for(const c of valid){best=Math.min(best,minimax(playOn(b,c,0),depth-1,alpha,beta,true));
-      beta=Math.min(beta,best);if(beta<=alpha)break;}
-    return best;
-  }
-}
-function bestCol(b){
-  let best=-Infinity,col=3;
-  for(const c of [3,2,4,1,5,0,6]){
-    if(b[0][c]!==null)continue;
-    const s=minimax(playOn(b,c,1),4,-Infinity,Infinity,false);
-    if(s>best){best=s;col=c;}
-  }
-  return col;
-}
-async function nextGame(){
-  if(mode==='human'&&room&&!over()&&room.user_b&&moves.length>=2){
-    if(!confirm('Quit this game? The stranger gets 10 points.'))return;
-  }
-  if(mode==='human'&&room&&!room.finished)await db.rpc('quit_game',{p_room:room.id});
-  location.reload();
-}
-</script></body></html>
+  const url=html.match(/https:\/\/[a-z]+\.supabase\.co
