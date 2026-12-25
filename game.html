@@ -1,1 +1,81 @@
-
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lemons vs Hearts</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:sans-serif;background:#111;color:#fff;text-align:center;margin:0;padding:16px}
+#board{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:420px;margin:16px auto}
+.cell{aspect-ratio:1;background:#222;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px}
+.colbtn{font-size:24px;background:#ffe135;border:0;border-radius:12px;padding:8px 0;cursor:pointer}
+button.big{padding:14px 28px;font-size:18px;border-radius:999px;border:0;background:#ffe135;cursor:pointer}
+</style></head><body>
+<h1>🍋 vs ❤️</h1>
+<p id="status">Connect 4 against a stranger. 18+ only.</p>
+<button class="big" id="play" onclick="start()">Play a stranger</button>
+<div id="board"></div>
+<button class="big" id="next" style="display:none" onclick="nextGame()">Next player</button>
+<p><a href="index.html" style="color:#aaa">Back to chat</a></p>
+<script>
+let db,me,room,moves=[],polling;
+const $=id=>document.getElementById(id);
+async function start(){
+  if(!localStorage.age18){if(confirm('18+ only. Are you 18 or older?'))localStorage.age18=1;else return;}
+  $('play').remove(); $('status').textContent='Finding your opponent...';
+  const html=await (await fetch('index.html')).text();
+  const url=html.match(/https:\/\/[a-z]+\.supabase\.co/)[0];
+  const key=html.match(/sb_publishable_[A-Za-z0-9_-]+/)[0];
+  db=supabase.createClient(url,key);
+  const {data}=await db.auth.signInAnonymously();
+  me=data.user.id;
+  findMatch(); polling=setInterval(findMatch,2000);
+}
+async function findMatch(){
+  if(room){loadMoves();return;}
+  const {data}=await db.rpc('find_game_match');
+  if(data && data.id){room=data;$('next').style.display='inline-block';draw();}
+}
+async function loadMoves(){
+  const {data}=await db.from('game_moves').select('*').eq('room_id',room.id).order('id');
+  if(data && data.length!==moves.length){moves=data;draw();}
+}
+function boardState(){
+  const b=Array.from({length:6},()=>Array(7).fill(null));
+  moves.forEach((m,i)=>{for(let r=5;r>=0;r--){if(!b[r][m.col]){b[r][m.col]=i%2;break;}}});
+  return b;
+}
+function winner(b){
+  const dirs=[[0,1],[1,0],[1,1],[1,-1]];
+  for(let r=0;r<6;r++)for(let c=0;c<7;c++){const v=b[r][c];if(v===null)continue;
+    for(const [dr,dc] of dirs){let n=1;
+      for(let k=1;k<4;k++){const rr=r+dr*k,cc=c+dc*k;
+        if(rr<0||rr>5||cc<0||cc>6||b[rr][cc]!==v)break;n++;}
+      if(n===4)return v;}}
+  return null;
+}
+function draw(){
+  const b=boardState(), w=winner(b);
+  const myPiece = me===room.user_a?0:1;
+  const myTurn = moves.length%2===myPiece;
+  $('status').textContent = w!==null ? (w===myPiece?'You win! 🎉':'Stranger wins!')
+    : moves.length===42 ? "It's a draw!"
+    : (myTurn?'Your turn ':'Their turn ')+(myPiece===0?'🍋':'❤️');
+  let h='';
+  for(let c=0;c<7;c++)h+='<button class="colbtn" onclick="drop('+c+')">⬇️</button>';
+  for(let r=0;r<6;r++)for(let c=0;c<7;c++)
+    h+='<div class="cell">'+(b[r][c]===0?'🍋':b[r][c]===1?'❤️':'')+'</div>';
+  $('board').innerHTML=h;
+}
+async function drop(col){
+  const b=boardState();
+  if(winner(b)!==null||b[0][col]!==null)return;
+  const myPiece=me===room.user_a?0:1;
+  if(moves.length%2!==myPiece)return;
+  await db.from('game_moves').insert({room_id:room.id,player:me,col:col});
+  loadMoves();
+}
+async function nextGame(){
+  await db.from('game_rooms').update({active:false}).eq('id',room.id);
+  location.reload();
+}
+</script></body></html>
