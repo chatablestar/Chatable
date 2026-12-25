@@ -17,10 +17,10 @@ const cv=document.getElementById('game'),x=cv.getContext('2d');
 const W=480,H=480,GROUND=64;
 let state='ready',score=0,best=0,frame=0,deadAt=0;
 try{best=+localStorage.getItem('flappyBest')||0}catch(e){}
-let bird,pipes;
+let bird,pipes,saws,pops;
 function reset(){
   bird={x:120,y:220,vy:0,r:17,wing:0};
-  pipes=[];score=0;
+  pipes=[];saws=[];pops=[];score=0;
 }
 reset();
 function flap(){
@@ -32,7 +32,11 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();flap()});
 addEventListener('keydown',e=>{if(e.code=='Space'||e.code=='ArrowUp'){e.preventDefault();flap()}});
 function spawnPipe(px){
   let gap=150,center=140+Math.random()*170;
-  pipes.push({x:px,w:78,gapY:center-gap/2,gapH:gap,scored:false});
+  let heartOffset=(Math.random()*70-35);
+  pipes.push({x:px,w:78,gapY:center-gap/2,gapH:gap,heartY:center+heartOffset,heartTaken:false,gold:Math.random()<0.15});
+  if(pipes.length>1||px>W){
+    saws.push({x:px-132,y:95+Math.random()*230,r:24,spin:Math.random()*6});
+  }
 }
 let last=performance.now();
 function loop(now){
@@ -49,16 +53,28 @@ function update(dt){
   bird.vy=Math.min(bird.vy+1450*dt,620);
   bird.y+=bird.vy*dt;
   if(bird.wing>0)bird.wing--;
-  let speed=Math.min(165+score*2,215);
+  let speed=Math.min(165+score,215);
   if(!pipes.length||pipes[pipes.length-1].x<W-265)spawnPipe(W+20);
   for(let p of pipes){
     p.x-=speed*dt;
-    if(!p.scored&&p.x+p.w<bird.x){p.scored=true;score++}
+    let hx=p.x+p.w/2,hy=p.heartY+Math.sin(frame/14+p.x/40)*5;
+    if(!p.heartTaken&&Math.hypot(bird.x-hx,bird.y-hy)<(p.gold?40:34)){
+      p.heartTaken=true;
+      let pts=p.gold?5:1;score+=pts;
+      pops.push({x:hx,y:hy-18,life:40,text:'+'+pts+(p.gold?' 💛':' ❤️')});
+    }
     if(bird.x+bird.r>p.x&&bird.x-bird.r<p.x+p.w){
       if(bird.y-bird.r<p.gapY||bird.y+bird.r>p.gapY+p.gapH)die();
     }
   }
+  for(let s of saws){
+    s.x-=speed*dt;s.spin+=dt*7;
+    if(Math.hypot(bird.x-s.x,bird.y-s.y)<bird.r+s.r-5)die();
+  }
   pipes=pipes.filter(p=>p.x>-100);
+  saws=saws.filter(s=>s.x>-60);
+  pops=pops.filter(p=>--p.life>0);
+  pops.forEach(p=>p.y-=0.9);
   if(bird.y+bird.r>=H-GROUND){bird.y=H-GROUND-bird.r;die()}
   if(bird.y-bird.r<0){bird.y=bird.r;bird.vy=0}
 }
@@ -76,6 +92,35 @@ function drawPipe(px,py,w,h,top){
   x.fillStyle='#6fbf5a';x.fillRect(px+2,capY,14,28);
   x.strokeRect(px-4,capY,w+8,28);
 }
+function drawHeart(hx,hy,s,gold){
+  x.save();x.translate(hx,hy);x.scale(s,s);
+  if(gold){x.shadowColor='#ffd93d';x.shadowBlur=16}
+  x.fillStyle=gold?'#ffcf3f':'#e63946';
+  x.strokeStyle=gold?'#d9a400':'#b31b34';x.lineWidth=2;
+  x.beginPath();
+  x.moveTo(0,10);
+  x.bezierCurveTo(-18,-4,-10,-18,0,-8);
+  x.bezierCurveTo(10,-18,18,-4,0,10);
+  x.fill();x.stroke();
+  x.shadowBlur=0;
+  x.fillStyle='rgba(255,255,255,.6)';
+  x.beginPath();x.ellipse(-6,-7,4,2.6,-.6,0,7);x.fill();
+  x.restore();
+}
+function drawSaw(s){
+  x.save();x.translate(s.x,s.y);x.rotate(s.spin);
+  x.fillStyle='#c0c8d0';x.strokeStyle='#6b7684';x.lineWidth=2;
+  x.beginPath();
+  for(let i=0;i<12;i++){
+    let a=i/12*Math.PI*2,a2=a+Math.PI/12;
+    x.lineTo(Math.cos(a)*s.r,Math.sin(a)*s.r);
+    x.lineTo(Math.cos(a2)*(s.r-8),Math.sin(a2)*(s.r-8));
+  }
+  x.closePath();x.fill();x.stroke();
+  x.fillStyle='#8a95a5';x.beginPath();x.arc(0,0,10,0,7);x.fill();x.stroke();
+  x.fillStyle='#e63946';x.beginPath();x.arc(0,0,4.5,0,7);x.fill();
+  x.restore();
+}
 function draw(){
   x.fillStyle='#aee7ff';x.fillRect(0,0,W,H);
   x.fillStyle='rgba(255,255,255,.85)';
@@ -88,7 +133,13 @@ function draw(){
   for(let p of pipes){
     drawPipe(p.x,-4,p.w,p.gapY+4,true);
     drawPipe(p.x,p.gapY+p.gapH,p.w,H-GROUND-(p.gapY+p.gapH)+4,false);
+    if(!p.heartTaken){
+      let hx=p.x+p.w/2,hy=p.heartY+Math.sin(frame/14+p.x/40)*5;
+      let pulse=(p.gold?1.7:1.25)+Math.sin(frame/9)*0.12;
+      drawHeart(hx,hy,pulse,p.gold);
+    }
   }
+  for(let s of saws)drawSaw(s);
   x.fillStyle='#f4d35e';x.fillRect(0,H-GROUND,W,GROUND);
   x.fillStyle='#58a447';x.fillRect(0,H-GROUND,W,14);
   x.fillStyle='#e0b83c';
@@ -107,23 +158,29 @@ function draw(){
   x.fillStyle='#ff8c42';x.beginPath();x.moveTo(17,1);x.lineTo(27,4);x.lineTo(17,8);x.closePath();x.fill();
   x.restore();
   x.textAlign='center';
+  for(let p of pops){
+    x.font='900 26px system-ui';x.lineWidth=5;x.strokeStyle='rgba(179,27,52,.8)';
+    x.strokeText(p.text,p.x,p.y);x.fillStyle='#fff';x.fillText(p.text,p.x,p.y);
+  }
   if(state!='ready'){
     x.font='900 54px system-ui';x.lineWidth=8;x.strokeStyle='rgba(58,46,0,.75)';
-    x.strokeText(score,W/2,78);x.fillStyle='#fff';x.fillText(score,W/2,78);
+    x.strokeText('❤️ '+score,W/2,78);x.fillStyle='#fff';x.fillText('❤️ '+score,W/2,78);
   }
   if(state=='ready'){
     x.font='900 44px system-ui';x.lineWidth=8;x.strokeStyle='rgba(58,46,0,.75)';
     x.strokeText('Flappy Lemon',W/2,105);x.fillStyle='#ffd93d';x.fillText('Flappy Lemon',W/2,105);
-    x.font='800 24px system-ui';x.lineWidth=6;
-    x.strokeText('Tap to flap! 🍋',W/2,330);x.fillStyle='#fff';x.fillText('Tap to flap! 🍋',W/2,330);
-    if(best){x.font='800 19px system-ui';x.strokeText('Best: '+best,W/2,362);x.fillText('Best: '+best,W/2,362)}
+    x.font='800 23px system-ui';x.lineWidth=6;
+    x.strokeText('Tap to flap! ❤️=1 💛=5',W/2,322);x.fillStyle='#fff';x.fillText('Tap to flap! ❤️=1 💛=5',W/2,322);
+    x.font='800 20px system-ui';
+    x.strokeText('Avoid the saws! ⚙️',W/2,350);x.fillText('Avoid the saws! ⚙️',W/2,350);
+    if(best){x.font='800 19px system-ui';x.strokeText('Best: ❤️ '+best,W/2,380);x.fillText('Best: ❤️ '+best,W/2,380)}
   }
   if(state=='dead'){
     x.fillStyle='rgba(255,248,214,.95)';x.strokeStyle='#d9a400';x.lineWidth=4;
     x.beginPath();x.roundRect(110,140,260,190,22);x.fill();x.stroke();
     x.fillStyle='#3a2e00';x.font='900 34px system-ui';x.fillText('Game Over',W/2,195);
-    x.font='800 24px system-ui';x.fillText('Score: '+score,W/2,240);
-    x.fillText('Best: '+best,W/2,275);
+    x.font='800 24px system-ui';x.fillText('Hearts: ❤️ '+score,W/2,240);
+    x.fillText('Best: ❤️ '+best,W/2,275);
     x.font='800 20px system-ui';x.fillStyle='#8a6d00';x.fillText('Tap to try again',W/2,312);
   }
 }
