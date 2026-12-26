@@ -168,7 +168,7 @@ function spawn(){
     nextSpawn=440;return;
   }
   pipeCount++;
-  let px=W+20,gap=Math.max(158,192-totalCoins()*1.2);
+  let px=W+20,gap=Math.max(155,190-totalCoins()*1.2);
   if(pipeCount<=3)gap+=22;
   let center=160+Math.random()*(playH-320);
   if(prevCenter!==null)center=Math.max(prevCenter-190,Math.min(prevCenter+190,center));
@@ -204,7 +204,7 @@ function hitAnimal(s){
     sndBear();tone(1200,200,0.5,'square',0.08,0.1);
     pops.push({x:W/2,y:H*0.3,life:80,text:'⚛️ QUANTUM -×10!',col:'#b26bff',big:true});
     for(let p of pipes){
-      if(!p.itemTaken&&p.type=='btc')p.itemY=p.gapY+(Math.random()<0.5?26:p.gapH-26);
+      if(!p.itemTaken&&p.type=='btc')p.itemY=p.gapY+(Math.random()<0.5?38:p.gapH-38);
     }
   }
   else{sndBear();pops.push({x:W/2,y:H*0.3,life:70,text:'🐻 BEAR MARKET!',col:'#ea3943',big:true})}
@@ -219,7 +219,7 @@ function update(dt){
   if(state!='playing')return;
   bird.vy=Math.min(bird.vy+1180*dt,510);bird.y+=bird.vy*dt;
   if(bird.wing>0)bird.wing--;
-  let speed=148+Math.min(65,totalCoins()*2.0);
+  let speed=152+Math.min(68,totalCoins()*2.1);
   journeyTimer+=dt;
   if(journeyTimer>=0.25){journeyTimer=0;journey.push({s:score})}
   candleMin=Math.min(candleMin,bird.y);candleMax=Math.max(candleMax,bird.y);
@@ -236,13 +236,13 @@ function update(dt){
   for(let p of pipes){
     p.x-=speed*dt;
     let hx=p.x+p.w/2,hy=p.itemY+Math.sin(frame/14+p.x/40)*5;
-    let rad=(mode=='quantum'&&p.type=='btc')?24:48;
+    let rad=(mode=='quantum'&&p.type=='btc')?32:48;
     if(!p.itemTaken&&Math.hypot(bird.x-hx,bird.y-hy)<rad){p.itemTaken=true;collect(hx,hy,p.type)}
     if(!invuln&&bird.x+11>p.x&&bird.x-11<p.x+p.w&&(bird.y-11<p.gapY||bird.y+11>p.gapY+p.gapH))die();
   }
   for(let h of trail){
     h.x-=speed*dt;
-    let rad2=(mode=='quantum'&&h.type=='btc')?24:48;
+    let rad2=(mode=='quantum'&&h.type=='btc')?32:48;
     if(!h.taken&&Math.hypot(bird.x-h.x,bird.y-h.y)<rad2){h.taken=true;collect(h.x,h.y,h.type)}
   }
   for(let s of saws){
@@ -561,9 +561,13 @@ function draw(){
     x.font='900 36px system-ui';x.fillText('⏸ Paused',W/2,by+68);
   }
   if(state=='dead'){
-    let pw=Math.min(340,W-40),by=panel(pw,320);
+    let pw=Math.min(340,W-40),by=panel(pw,348);
     x.textAlign='center';x.fillStyle='#3a2e00';
-    x.font='900 34px system-ui';x.fillText('💥 REKT',W/2,by+50);
+    x.font='900 34px system-ui';
+    let title=score>=100000?'🏎️ LAMBO!':score>0?'🚀 IN PROFIT!':score<0?'💥 REKT':'😐 BREAK EVEN';
+    x.fillStyle=score>0?'#16c784':score<0?'#3a2e00':'#8a6d00';
+    x.fillText(title,W/2,by+50);
+    x.fillStyle='#3a2e00';
     let txt=money(score);fitFont(txt,28,pw-36);
     x.fillStyle=score<0?'#ea3943':'#16c784';x.fillText(txt,W/2,by+92);
     x.fillStyle='#3a2e00';x.font='800 17px system-ui';
@@ -573,8 +577,10 @@ function draw(){
     x.fillStyle=best<0?'#ea3943':'#16c784';x.fillText(bt,W/2,by+182);
     drawJourney(W/2-pw/2+18,by+196,pw-36,86);
     x.textAlign='center';
-    x.font='800 14px system-ui';x.fillStyle='#8a6d00';
-    x.fillText('@lemonadecoinsol 🍋',W/2,by+304);
+    x.font='italic 700 13px system-ui';x.fillStyle='#8a6d00';
+    x.fillText('Remember, some things in life are priceless 🍋',W/2,by+304);
+    x.font='800 14px system-ui';
+    x.fillText('@lemonadecoinsol',W/2,by+328);
   }
 }
 requestAnimationFrame(loop);
