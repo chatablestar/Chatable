@@ -13,23 +13,52 @@ canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-acti
 #pauseBtn{right:10px;top:50%;transform:translateY(-50%);display:none;font-size:24px;padding:10px 14px}
 .bigbtn{left:50%;top:58%;transform:translate(-50%,-50%);font-size:26px;padding:14px 42px;background:#ffd93d;border:3px solid #d9a400;box-shadow:0 4px 0 #d9a400}
 .bigbtn:active{transform:translate(-50%,-46%);box-shadow:0 1px 0 #d9a400}
+#startBtn{top:76%}
 #resumeBtn{display:none;left:auto;right:10px;top:50%;transform:translateY(-50%);font-size:22px;padding:14px 22px;z-index:6}
 #resumeBtn:active{transform:translateY(-46%)}
 #shareBtn{display:none;top:86%;font-size:20px;padding:12px 30px;z-index:6}
+#diffBox{position:fixed;z-index:6;left:50%;top:60%;transform:translate(-50%,-50%);text-align:center}
+#diffLabel{font-weight:900;color:#3a2e00;font-size:16px;margin-bottom:8px;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+#diffRow{display:flex;gap:8px;justify-content:center}
+.diffBtn{width:52px;height:52px;border-radius:16px;border:3px solid #d9a400;background:rgba(255,255,255,.85);font-size:22px;font-weight:900;color:#3a2e00;cursor:pointer}
+.diffBtn.sel{background:#ffd93d;transform:scale(1.12);box-shadow:0 4px 0 #d9a400}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <button class="btn" id="pauseBtn">⏸</button>
 <button class="btn" id="fs">⛶</button>
+<div id="diffBox">
+  <div id="diffLabel">Difficulty</div>
+  <div id="diffRow">
+    <button class="diffBtn" data-lvl="1">1</button>
+    <button class="diffBtn" data-lvl="2">2</button>
+    <button class="diffBtn" data-lvl="3">3</button>
+    <button class="diffBtn" data-lvl="4">4</button>
+    <button class="diffBtn" data-lvl="5">5</button>
+  </div>
+</div>
 <button class="btn bigbtn" id="startBtn">▶ Start</button>
 <button class="btn bigbtn" id="resumeBtn">▶ Resume</button>
 <button class="btn bigbtn" id="shareBtn">📤 Share Score</button>
 <script>
 const cv=document.getElementById('game'),x=cv.getContext('2d');
 const startBtn=document.getElementById('startBtn'),pauseBtn=document.getElementById('pauseBtn'),resumeBtn=document.getElementById('resumeBtn'),shareBtn=document.getElementById('shareBtn');
+const diffBox=document.getElementById('diffBox'),diffLabel=document.getElementById('diffLabel');
 let W=480,H=480;const GROUND=64;
 const LABELS={xrp:'XRP',sol:'SOL',eth:'ETH',lemon:'🍋',btc:'BTC'};
+// speed, speedCap, gap, gapMin, spawnDist, jump, bearChance, quantumChance, quantumMinCoins, qRadEasy, qRadHard
+const DIFFS=[
+ null,
+ {name:'1 🍋 Lemonade', speed:165,cap:85, gap:182,gapMin:142,spawn:272,jump:225,bear:0.16,quantum:0.14,qMin:5, qEasy:26,qHard:40},
+ {name:'2 🍋🍋 Zesty',   speed:178,cap:95, gap:174,gapMin:136,spawn:262,jump:245,bear:0.20,quantum:0.17,qMin:5, qEasy:28,qHard:43},
+ {name:'3 🔥 Spicy',    speed:192,cap:105,gap:166,gapMin:130,spawn:252,jump:265,bear:0.24,quantum:0.20,qMin:4, qEasy:30,qHard:46},
+ {name:'4 💀 Sour',     speed:208,cap:115,gap:158,gapMin:124,spawn:242,jump:285,bear:0.28,quantum:0.24,qMin:4, qEasy:32,qHard:49},
+ {name:'5 ⚛️ QUANTUM',  speed:225,cap:130,gap:150,gapMin:118,spawn:232,jump:310,bear:0.33,quantum:0.30,qMin:3, qEasy:34,qHard:52}
+];
+let level=1;
+try{level=Math.min(5,Math.max(1,+localStorage.getItem('flappyLevel')||1))}catch(e){}
+function D(){return DIFFS[level]}
 let prices={btc:49300,eth:1568,sol:60.8,xrp:0.81};
 let liveOK=false;
 function coinValue(type){if(type=='lemon')return 1;return prices[type]}
@@ -61,7 +90,8 @@ function resize(){
 }
 let state='ready',score=0,best=0,frame=0,deadAt=0,lives=3,respawnAt=0,invulnUntil=0;
 let mode=null,modeUntil=0,modeDur=10,pipeCount=0,prevCenter=null,journey=[{s:0}],journeyTimer=0;
-try{best=+localStorage.getItem('flappyBestReal')||0}catch(e){}
+function loadBest(){try{best=+localStorage.getItem('flappyBest'+level)||0}catch(e){best=0}}
+loadBest();
 let bird,pipes,saws,pops,trail,spawnDist,nextSpawn,counts,candles,candleTimer,candleOpen,candleMin,candleMax;
 let AC=null;
 function audio(){
@@ -100,8 +130,22 @@ function sndCollect(type){
 function sndBull(){[523,659,784,1046].forEach((f,i)=>tone(f,f,0.16,'triangle',0.18,i*0.08))}
 function sndBear(){[392,330,262,196].forEach((f,i)=>tone(f,f*0.94,0.2,'sawtooth',0.1,i*0.1))}
 function sndHit(){tone(200,55,0.35,'sawtooth',0.2);tone(120,40,0.4,'square',0.1,0.03)}
+function refreshDiffUI(){
+  document.querySelectorAll('.diffBtn').forEach(b=>b.classList.toggle('sel',+b.dataset.lvl==level));
+  diffLabel.textContent='Difficulty: '+D().name;
+}
+document.querySelectorAll('.diffBtn').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{
+    e.preventDefault();e.stopPropagation();audio();
+    level=+b.dataset.lvl;
+    try{localStorage.setItem('flappyLevel',level)}catch(err){}
+    loadBest();refreshDiffUI();tone(700+level*120,700+level*120,0.1,'triangle',0.15);
+  });
+});
+refreshDiffUI();
 function setUI(){
   startBtn.style.display=state=='ready'?'block':'none';
+  diffBox.style.display=state=='ready'?'block':'none';
   pauseBtn.style.display=state=='playing'?'block':'none';
   resumeBtn.style.display=state=='paused'?'block':'none';
   shareBtn.style.display=state=='dead'?'block':'none';
@@ -123,7 +167,7 @@ document.getElementById('fs').addEventListener('pointerdown',e=>{
 });
 shareBtn.addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();
-  let text='I got '+money(score)+' on Flappy Lemon 🍋\nBTC ×'+counts.btc+'  ETH ×'+counts.eth+'  SOL ×'+counts.sol+'  XRP ×'+counts.xrp+'\nMade for @lemonadecoinsol\nCan you beat it? https://chatablestar.github.io/Chatable/flappy-play.html';
+  let text='I got '+money(score)+' on Flappy Lemon 🍋 Level '+level+'\nBTC ×'+counts.btc+'  ETH ×'+counts.eth+'  SOL ×'+counts.sol+'  XRP ×'+counts.xrp+'\nMade for @lemonadecoinsol\nCan you beat it? https://chatablestar.github.io/Chatable/flappy-play.html';
   draw();
   cv.toBlob(async blob=>{
     let file=blob?new File([blob],'flappy-lemon.png',{type:'image/png'}):null;
@@ -155,11 +199,12 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();flap()});
 addEventListener('keydown',e=>{
   if(e.code=='Space'||e.code=='ArrowUp'){e.preventDefault();flap()}
   if(e.code=='KeyP'&&(state=='playing'||state=='paused')){state=='playing'?state='paused':resume();setUI()}
+  if(state=='ready'&&e.key>='1'&&e.key<='5'){level=+e.key;loadBest();refreshDiffUI()}
 });
 function clampY(y){return Math.max(80,Math.min(H-GROUND-80,y))}
 function addAnimal(ax,ay,kind){saws.push({x:ax,y:clampY(ay),r:22,spin:Math.random()*6,bob:Math.random()*6,kind:kind})}
 function spawn(){
-  let playH=H-GROUND;
+  let playH=H-GROUND,d=D();
   if(totalCoins()>=3&&Math.random()<0.18){
     let baseY=150+Math.random()*(playH-300),arc=Math.random()<0.5?1:-1;
     for(let i=0;i<5;i++)trail.push({x:W+30+i*44,y:baseY+arc*Math.sin(i/4*Math.PI)*50,taken:false,type:i==4&&Math.random()<0.45?pickItem():'xrp'});
@@ -168,22 +213,22 @@ function spawn(){
     nextSpawn=440;return;
   }
   pipeCount++;
-  let px=W+20,gap=Math.max(155,190-totalCoins()*1.2);
+  let px=W+20,gap=Math.max(d.gapMin,d.gap-totalCoins()*1.5);
   if(pipeCount<=3)gap+=22;
   let center=160+Math.random()*(playH-320);
-  if(prevCenter!==null)center=Math.max(prevCenter-190,Math.min(prevCenter+190,center));
+  if(prevCenter!==null)center=Math.max(prevCenter-d.jump,Math.min(prevCenter+d.jump,center));
   center=Math.max(150,Math.min(playH-150,center));prevCenter=center;
   pipes.push({x:px,w:62,gapY:center-gap/2,gapH:gap,itemY:center+(Math.random()*50-25),itemTaken:false,type:pickItem()});
   if(pipeCount>3){
     let animalY=center+(Math.random()*140-70);
-    if(totalCoins()>=10&&Math.random()<0.03)addAnimal(px-145,animalY,'quantum');
+    if(totalCoins()>=d.qMin&&Math.random()<d.quantum)addAnimal(px-145,animalY,'quantum');
     else if(Math.random()<0.08)addAnimal(px-145,animalY,'bull');
     else{
-      let sawChance=totalCoins()<2?0:Math.min(0.28,0.12+totalCoins()*0.009);
+      let sawChance=totalCoins()<2?0:Math.min(0.45,d.bear+totalCoins()*0.012);
       if(Math.random()<sawChance)addAnimal(px-145,animalY,'bear');
     }
   }
-  nextSpawn=295;
+  nextSpawn=d.spawn;
 }
 let last=performance.now();
 function loop(now){
@@ -204,7 +249,11 @@ function hitAnimal(s){
     sndBear();tone(1200,200,0.5,'square',0.08,0.1);
     pops.push({x:W/2,y:H*0.3,life:80,text:'⚛️ QUANTUM -×10!',col:'#b26bff',big:true});
     for(let p of pipes){
-      if(!p.itemTaken&&p.type=='btc')p.itemY=p.gapY+(Math.random()<0.5?38:p.gapH-38);
+      if(!p.itemTaken&&p.type=='btc'){
+        let off=30+Math.random()*25;
+        p.itemY=Math.random()<0.5?p.gapY+off:p.gapY+p.gapH-off;
+        p.qRad=Math.random()<0.5?D().qEasy:D().qHard;
+      }
     }
   }
   else{sndBear();pops.push({x:W/2,y:H*0.3,life:70,text:'🐻 BEAR MARKET!',col:'#ea3943',big:true})}
@@ -219,7 +268,7 @@ function update(dt){
   if(state!='playing')return;
   bird.vy=Math.min(bird.vy+1180*dt,510);bird.y+=bird.vy*dt;
   if(bird.wing>0)bird.wing--;
-  let speed=152+Math.min(68,totalCoins()*2.1);
+  let speed=D().speed+Math.min(D().cap,totalCoins()*2.6);
   journeyTimer+=dt;
   if(journeyTimer>=0.25){journeyTimer=0;journey.push({s:score})}
   candleMin=Math.min(candleMin,bird.y);candleMax=Math.max(candleMax,bird.y);
@@ -236,13 +285,13 @@ function update(dt){
   for(let p of pipes){
     p.x-=speed*dt;
     let hx=p.x+p.w/2,hy=p.itemY+Math.sin(frame/14+p.x/40)*5;
-    let rad=(mode=='quantum'&&p.type=='btc')?32:48;
+    let rad=(mode=='quantum'&&p.type=='btc')?(p.qRad||32):48;
     if(!p.itemTaken&&Math.hypot(bird.x-hx,bird.y-hy)<rad){p.itemTaken=true;collect(hx,hy,p.type)}
     if(!invuln&&bird.x+11>p.x&&bird.x-11<p.x+p.w&&(bird.y-11<p.gapY||bird.y+11>p.gapY+p.gapH))die();
   }
   for(let h of trail){
     h.x-=speed*dt;
-    let rad2=(mode=='quantum'&&h.type=='btc')?32:48;
+    let rad2=(mode=='quantum'&&h.type=='btc')?D().qHard:48;
     if(!h.taken&&Math.hypot(bird.x-h.x,bird.y-h.y)<rad2){h.taken=true;collect(h.x,h.y,h.type)}
   }
   for(let s of saws){
@@ -267,7 +316,7 @@ function die(){
     candleOpen=bird.y;candleMin=bird.y;candleMax=bird.y;
   }else{
     state='dead';deadAt=performance.now();
-    if(score>best){best=score;try{localStorage.setItem('flappyBestReal',best)}catch(e){}}
+    if(score>best){best=score;try{localStorage.setItem('flappyBest'+level,best)}catch(e){}}
   }
   setUI();
 }
@@ -284,7 +333,7 @@ function drawJourney(bx,by,bw,bh){
   x.fillStyle='#111827';
   x.beginPath();x.roundRect(bx,by,bw,bh,12);x.fill();
   x.fillStyle='rgba(255,255,255,.75)';x.font='700 11px system-ui';x.textAlign='left';
-  x.fillText('YOUR RUN 📈',bx+10,by+16);
+  x.fillText('YOUR RUN 📈  LEVEL '+level,bx+10,by+16);
   if(journey.length<2)return;
   let vals=journey.map(p=>p.s),min=Math.min(0,...vals),max=Math.max(0,...vals);
   if(max-min<1){max+=1;min-=1}
@@ -515,9 +564,10 @@ function draw(){
   if(state!='ready'){
     x.textAlign='left';x.font='900 17px system-ui';
     x.fillText('❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(Math.max(0,3-lives)),10,32);
+    x.font='800 13px system-ui';x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.65)';
+    x.strokeText('Level '+level,10,56);x.fillStyle='#fff';x.fillText('Level '+level,10,56);
     if(best){
-      x.font='800 13px system-ui';x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.65)';
-      let bt='Best: '+money(best);x.strokeText(bt,10,84);x.fillStyle='#fff';x.fillText(bt,10,84);
+      let bt='Best: '+money(best);x.strokeText(bt,10,76);x.fillText(bt,10,76);
     }
     x.textAlign='center';
     let txt=money(score);fitFont(txt,30,W-150);
@@ -536,24 +586,24 @@ function draw(){
     }
   }
   if(state=='ready'){
-    x.textAlign='center';x.font='900 48px system-ui';x.lineWidth=8;x.strokeStyle='rgba(58,46,0,.75)';
-    x.strokeText('Flappy Lemon',W/2,H*0.16);x.fillStyle='#ffd93d';x.fillText('Flappy Lemon',W/2,H*0.16);
-    drawLemon(W/2-6,H*0.16+52,1.25);
-    x.font='800 16px system-ui';x.lineWidth=5;x.strokeStyle='rgba(0,0,0,.7)';
+    x.textAlign='center';x.font='900 44px system-ui';x.lineWidth=8;x.strokeStyle='rgba(58,46,0,.75)';
+    x.strokeText('Flappy Lemon',W/2,H*0.11);x.fillStyle='#ffd93d';x.fillText('Flappy Lemon',W/2,H*0.11);
+    drawLemon(W/2-6,H*0.11+44,1.1);
+    x.font='800 15px system-ui';x.lineWidth=5;x.strokeStyle='rgba(0,0,0,.7)';
     let lines=['BTC  +$'+fmtAmt(prices.btc),'ETH  +$'+fmtAmt(prices.eth),'SOL  +$'+fmtAmt(prices.sol),'XRP  +$'+fmtAmt(prices.xrp),'🍋  +$1.00','❤️❤️❤️  Liquidation  -$'+fmtAmt(deathCost())+(liveOK?'  •  LIVE':'')];
     lines.forEach((ln,i)=>{
-      let yy=H*0.16+104+i*24;
+      let yy=H*0.11+90+i*22;
       x.strokeText(ln,W/2,yy);x.fillStyle=i==5?'#ea3943':'#fff';x.fillText(ln,W/2,yy);
     });
     if(best){
-      let bt='Best: '+money(best);fitFont(bt,19,W-60);
+      let bt='Best L'+level+': '+money(best);fitFont(bt,17,W-60);
       x.lineWidth=6;x.strokeStyle='rgba(0,0,0,.75)';
-      x.strokeText(bt,W/2,H*0.76);
-      x.fillStyle=best<0?'#ea3943':'#16c784';x.fillText(bt,W/2,H*0.76);
+      x.strokeText(bt,W/2,H*0.685);
+      x.fillStyle=best<0?'#ea3943':'#16c784';x.fillText(bt,W/2,H*0.685);
     }
-    x.font='800 15px system-ui';x.lineWidth=5;x.strokeStyle='rgba(0,0,0,.65)';
-    x.strokeText('Made for @lemonadecoinsol 🍋',W/2,H-GROUND-14);
-    x.fillStyle='#fff';x.fillText('Made for @lemonadecoinsol 🍋',W/2,H-GROUND-14);
+    x.font='800 14px system-ui';x.lineWidth=5;x.strokeStyle='rgba(0,0,0,.65)';
+    x.strokeText('Made for @lemonadecoinsol 🍋',W/2,H-GROUND-12);
+    x.fillStyle='#fff';x.fillText('Made for @lemonadecoinsol 🍋',W/2,H-GROUND-12);
   }
   if(state=='paused'){
     let by=panel(Math.min(300,W-40),110,H*0.42);
@@ -567,13 +617,12 @@ function draw(){
     let title=score>=100000?'🏎️ LAMBO!':score>0?'🚀 IN PROFIT!':score<0?'💥 REKT':'😐 BREAK EVEN';
     x.fillStyle=score>0?'#16c784':score<0?'#3a2e00':'#8a6d00';
     x.fillText(title,W/2,by+50);
-    x.fillStyle='#3a2e00';
     let txt=money(score);fitFont(txt,28,pw-36);
     x.fillStyle=score<0?'#ea3943':'#16c784';x.fillText(txt,W/2,by+92);
     x.fillStyle='#3a2e00';x.font='800 17px system-ui';
     x.fillText('BTC ×'+counts.btc+'  🍋 ×'+counts.lemon+'  ETH ×'+counts.eth,W/2,by+126);
     x.fillText('SOL ×'+counts.sol+'  XRP ×'+counts.xrp,W/2,by+152);
-    let bt='Best: '+money(best);fitFont(bt,19,pw-36);
+    let bt='Best L'+level+': '+money(best);fitFont(bt,19,pw-36);
     x.fillStyle=best<0?'#ea3943':'#16c784';x.fillText(bt,W/2,by+182);
     drawJourney(W/2-pw/2+18,by+196,pw-36,86);
     x.textAlign='center';
