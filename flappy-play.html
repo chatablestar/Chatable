@@ -23,7 +23,9 @@ canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-acti
 #startBtn{top:70%}
 #resumeBtn{display:none;left:auto;right:10px;top:50%;transform:translateY(-50%);font-size:22px;padding:14px 22px;z-index:6}
 #resumeBtn:active{transform:translateY(-46%)}
-#shareBtn{display:none;top:86%;font-size:20px;padding:12px 30px;z-index:6}
+#shareBtn{display:none;top:80%;font-size:20px;padding:12px 30px;z-index:6}
+#homeBtn{display:none;left:27%;font-size:18px;padding:12px 20px;z-index:6;white-space:nowrap}
+#restartBtn{display:none;left:73%;font-size:18px;padding:12px 20px;z-index:6;white-space:nowrap}
 #diffBox{display:none!important}
 </style>
 </head>
@@ -35,9 +37,11 @@ canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-acti
 <button class="btn bigbtn" id="startBtn">▶ Start</button>
 <button class="btn bigbtn" id="resumeBtn">▶ Resume</button>
 <button class="btn bigbtn" id="shareBtn">📤 Share Score</button>
+<button class="btn bigbtn" id="homeBtn">🏠 Home</button>
+<button class="btn bigbtn" id="restartBtn">🔄 Restart</button>
 <script>
 const cv=document.getElementById('game'),x=cv.getContext('2d');
-const startBtn=document.getElementById('startBtn'),pauseBtn=document.getElementById('pauseBtn'),resumeBtn=document.getElementById('resumeBtn'),shareBtn=document.getElementById('shareBtn');
+const startBtn=document.getElementById('startBtn'),pauseBtn=document.getElementById('pauseBtn'),resumeBtn=document.getElementById('resumeBtn'),shareBtn=document.getElementById('shareBtn'),homeBtn=document.getElementById('homeBtn'),restartBtn=document.getElementById('restartBtn');
 const diffBox=document.getElementById('diffBox'),diffLabel=document.getElementById('diffLabel');
 let W=480,H=480;const GROUND=64;
 const LABELS={xrp:'XRP',sol:'SOL',eth:'ETH',lemon:'🍋',btc:'BTC'};
@@ -127,6 +131,11 @@ function setUI(){
   pauseBtn.style.display=state=='playing'?'block':'none';
   resumeBtn.style.display=state=='paused'?'block':'none';
   shareBtn.style.display=state=='dead'?'block':'none';
+  let showNav=(state=='paused'||state=='dead');
+  homeBtn.style.display=showNav?'block':'none';
+  restartBtn.style.display=showNav?'block':'none';
+  homeBtn.style.top=state=='paused'?'58%':'90%';
+  restartBtn.style.top=state=='paused'?'58%':'90%';
 }
 function reset(){
   bird={x:100,y:H/2-20,vy:0,r:14,wing:0};
@@ -165,6 +174,16 @@ pauseBtn.addEventListener('pointerdown',e=>{
 });
 resumeBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();resume()});
 startBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();flap()});
+homeBtn.addEventListener('pointerdown',e=>{
+  e.preventDefault();e.stopPropagation();audio();
+  reset();state='ready';setUI();
+});
+restartBtn.addEventListener('pointerdown',e=>{
+  e.preventDefault();e.stopPropagation();audio();
+  reset();state='playing';bird.vy=-380;
+  candleOpen=bird.y;candleMin=bird.y;candleMax=bird.y;
+  sndFlap();setUI();
+});
 function flap(){
   audio();
   if(state=='paused'||state=='respawn')return;
