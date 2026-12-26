@@ -20,37 +20,18 @@ canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-acti
 #pauseBtn{right:10px;top:50%;transform:translateY(-50%);display:none;font-size:24px;padding:10px 14px}
 .bigbtn{left:50%;top:58%;transform:translate(-50%,-50%);font-size:26px;padding:14px 42px;background:#ffd93d;border:3px solid #d9a400;box-shadow:0 4px 0 #d9a400}
 .bigbtn:active{transform:translate(-50%,-46%);box-shadow:0 1px 0 #d9a400}
-#startBtn{top:78%}
+#startBtn{top:70%}
 #resumeBtn{display:none;left:auto;right:10px;top:50%;transform:translateY(-50%);font-size:22px;padding:14px 22px;z-index:6}
 #resumeBtn:active{transform:translateY(-46%)}
 #shareBtn{display:none;top:86%;font-size:20px;padding:12px 30px;z-index:6}
-#diffBox{position:fixed;z-index:6;left:50%;top:58%;transform:translate(-50%,-50%);text-align:center}
-#diffLabel{font-weight:900;color:#3a2e00;font-size:16px;margin-bottom:8px;text-shadow:0 1px 0 rgba(255,255,255,.8)}
-#diffRow{display:flex;gap:8px;justify-content:center}
-#variantRow{display:none;gap:8px;justify-content:center;margin-top:8px}
-.diffBtn{width:52px;height:52px;border-radius:16px;border:3px solid #d9a400;background:rgba(255,255,255,.85);font-size:22px;font-weight:900;color:#3a2e00;cursor:pointer}
-.diffBtn.sel{background:#ffd93d;transform:scale(1.12);box-shadow:0 4px 0 #d9a400}
+#diffBox{display:none!important}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <button class="btn" id="pauseBtn">⏸</button>
 <button class="btn" id="fs">⛶</button>
-<div id="diffBox">
-  <div id="diffLabel">Difficulty</div>
-  <div id="diffRow">
-    <button class="diffBtn" data-lvl="1">1</button>
-    <button class="diffBtn" data-lvl="2">2</button>
-    <button class="diffBtn" data-lvl="3">3</button>
-    <button class="diffBtn" data-lvl="4">4</button>
-    <button class="diffBtn" data-lvl="5">5</button>
-  </div>
-  <div id="variantRow">
-    <button class="diffBtn varBtn" data-var="A">A</button>
-    <button class="diffBtn varBtn" data-var="B">B</button>
-    <button class="diffBtn varBtn" data-var="C">C</button>
-  </div>
-</div>
+<div id="diffBox"><div id="diffLabel">Difficulty</div></div>
 <button class="btn bigbtn" id="startBtn">▶ Start</button>
 <button class="btn bigbtn" id="resumeBtn">▶ Resume</button>
 <button class="btn bigbtn" id="shareBtn">📤 Share Score</button>
@@ -60,23 +41,12 @@ const startBtn=document.getElementById('startBtn'),pauseBtn=document.getElementB
 const diffBox=document.getElementById('diffBox'),diffLabel=document.getElementById('diffLabel');
 let W=480,H=480;const GROUND=64;
 const LABELS={xrp:'XRP',sol:'SOL',eth:'ETH',lemon:'🍋',btc:'BTC'};
-const DIFFS=[
- null,
- {name:'1 🍋 Lemonade', speed:165,cap:85, gap:182,gapMin:142,spawn:272,jump:225,bear:0.16,quantum:0.14, qMin:5,qEasy:26,qHard:40},
- {name:'2 🍋 Zesty',    speed:172,cap:90, gap:178,gapMin:139,spawn:267,jump:235,bear:0.18,quantum:0.155,qMin:5,qEasy:27,qHard:42},
- {name:'3 🍋🍋 Tangy',  speed:179,cap:95, gap:174,gapMin:136,spawn:262,jump:245,bear:0.20,quantum:0.17, qMin:5,qEasy:28,qHard:43},
- {name:'4 🔥 Spicy',    speed:185,cap:100,gap:170,gapMin:133,spawn:257,jump:255,bear:0.22,quantum:0.185,qMin:4,qEasy:29,qHard:45},
- {name:'5 🔥🔥 Hot',    speed:192,cap:105,gap:166,gapMin:130,spawn:252,jump:265,bear:0.24,quantum:0.20, qMin:4,qEasy:30,qHard:46}
-];
 const LEVEL3={
- A:{name:'3A 🍋 Balanced', speed:176,cap:70,gap:178,gapMin:140,spawn:268,jump:235,bear:0.14,quantum:0.10,bull:0.14,ramp:1.7,qMin:6,qEasy:26,qHard:38},
- B:{name:'3B 🐻 Bear',     speed:176,cap:70,gap:178,gapMin:140,spawn:268,jump:235,bear:0.26,quantum:0.04,bull:0.18,ramp:1.7,qMin:8,qEasy:26,qHard:38},
- C:{name:'3C ⚛️ Quantum',  speed:176,cap:70,gap:178,gapMin:140,spawn:268,jump:235,bear:0.06,quantum:0.22,bull:0.12,ramp:1.7,qMin:5,qEasy:26,qHard:38}
+ B:{name:'3B 🐻 Bear',speed:176,cap:70,gap:178,gapMin:140,spawn:268,jump:235,bear:0.26,quantum:0.04,bull:0.18,ramp:1.7,qMin:8,qEasy:26,qHard:38}
 };
 let variant='B';
 let level=3;
-try{localStorage.setItem('flappyVariant','B');localStorage.setItem('flappyLevel',3)}catch(e){}
-function D(){return level==3?LEVEL3[variant]:DIFFS[level]}
+function D(){return LEVEL3.B}
 let prices={btc:49300,eth:1568,sol:60.8,xrp:0.81};
 let liveOK=false;
 function coinValue(type){if(type=='lemon')return 1;return prices[type]}
@@ -103,12 +73,15 @@ function pickItem(){
   return type;
 }
 function resize(){
-  W=innerWidth;H=innerHeight;cv.width=W;cv.height=H;
+  W=innerWidth;H=innerHeight;
+  let dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=W*dpr;cv.height=H*dpr;
+  x.setTransform(dpr,0,0,dpr,0,0);
   if(bird)bird.x=Math.min(140,Math.max(75,W*0.23));
 }
 let state='ready',score=0,best=0,frame=0,deadAt=0,lives=3,respawnAt=0,invulnUntil=0;
 let mode=null,modeUntil=0,modeDur=10,pipeCount=0,prevCenter=null,journey=[{s:0}],journeyTimer=0,dangerCooldown=0;
-function loadBest(){try{best=+localStorage.getItem('flappyBest'+level)||0}catch(e){best=0}}
+function loadBest(){try{best=+localStorage.getItem('flappyBest3B')||0}catch(e){best=0}}
 loadBest();
 let bird,pipes,saws,pops,trail,spawnDist,nextSpawn,counts,candles,candleTimer,candleOpen,candleMin,candleMax;
 let AC=null;
@@ -148,32 +121,9 @@ function sndCollect(type){
 function sndBull(){[523,659,784,1046].forEach((f,i)=>tone(f,f,0.16,'triangle',0.18,i*0.08))}
 function sndBear(){[392,330,262,196].forEach((f,i)=>tone(f,f*0.94,0.2,'sawtooth',0.1,i*0.1))}
 function sndHit(){tone(200,55,0.35,'sawtooth',0.2);tone(120,40,0.4,'square',0.1,0.03)}
-function refreshDiffUI(){
-  document.querySelectorAll('.diffBtn[data-lvl]').forEach(b=>b.classList.toggle('sel',+b.dataset.lvl==level));
-  document.querySelectorAll('.varBtn').forEach(b=>b.classList.toggle('sel',b.dataset.var==variant));
-  document.getElementById('variantRow').style.display=level==3?'flex':'none';
-  diffLabel.textContent='Difficulty: '+D().name;
-}
-document.querySelectorAll('.diffBtn[data-lvl]').forEach(b=>{
-  b.addEventListener('pointerdown',e=>{
-    e.preventDefault();e.stopPropagation();audio();
-    level=+b.dataset.lvl;
-    try{localStorage.setItem('flappyLevel',level)}catch(err){}
-    loadBest();refreshDiffUI();tone(700+level*120,700+level*120,0.1,'triangle',0.15);
-  });
-});
-document.querySelectorAll('.varBtn').forEach(b=>{
-  b.addEventListener('pointerdown',e=>{
-    e.preventDefault();e.stopPropagation();audio();
-    variant=b.dataset.var;
-    try{localStorage.setItem('flappyVariant',variant)}catch(err){}
-    refreshDiffUI();tone(800,800,0.1,'triangle',0.15);
-  });
-});
-refreshDiffUI();
 function setUI(){
   startBtn.style.display=state=='ready'?'block':'none';
-  diffBox.style.display=state=='ready'?'block':'none';
+  diffBox.style.display='none';
   pauseBtn.style.display=state=='playing'?'block':'none';
   resumeBtn.style.display=state=='paused'?'block':'none';
   shareBtn.style.display=state=='dead'?'block':'none';
@@ -195,7 +145,7 @@ document.getElementById('fs').addEventListener('pointerdown',e=>{
 });
 shareBtn.addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();
-  let text='I got '+money(score)+' on Flappy Lemon 🍋 Level '+level+(level==3?variant:'')+'\nBTC ×'+counts.btc+'  ETH ×'+counts.eth+'  SOL ×'+counts.sol+'  XRP ×'+counts.xrp+'\nMade for @lemonadecoinsol\nCan you beat it? https://chatablestar.github.io/Chatable/flappy-play.html';
+  let text='I got '+money(score)+' on Flappy Lemon 🍋\nBTC ×'+counts.btc+'  ETH ×'+counts.eth+'  SOL ×'+counts.sol+'  XRP ×'+counts.xrp+'\nMade for @lemonadecoinsol\nCan you beat it? https://chatablestar.github.io/Chatable/flappy-play.html';
   draw();
   cv.toBlob(async blob=>{
     let file=blob?new File([blob],'flappy-lemon.png',{type:'image/png'}):null;
@@ -227,8 +177,6 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();flap()});
 addEventListener('keydown',e=>{
   if(e.code=='Space'||e.code=='ArrowUp'){e.preventDefault();flap()}
   if(e.code=='KeyP'&&(state=='playing'||state=='paused')){state=='playing'?state='paused':resume();setUI()}
-  if(state=='ready'&&e.key>='1'&&e.key<='5'){level=+e.key;loadBest();refreshDiffUI()}
-  if(state=='ready'&&level==3&&'abcABC'.includes(e.key)){variant=e.key.toUpperCase();refreshDiffUI()}
 });
 function clampY(y){return Math.max(80,Math.min(H-GROUND-80,y))}
 function addAnimal(ax,ay,kind){saws.push({x:ax,y:clampY(ay),r:22,spin:Math.random()*6,bob:Math.random()*6,kind:kind})}
@@ -355,7 +303,7 @@ function die(){
     candleOpen=bird.y;candleMin=bird.y;candleMax=bird.y;
   }else{
     state='dead';deadAt=performance.now();
-    if(score>best){best=score;try{localStorage.setItem('flappyBest'+level,best)}catch(e){}}
+    if(score>best){best=score;try{localStorage.setItem('flappyBest3B',best)}catch(e){}}
   }
   setUI();
 }
@@ -372,7 +320,7 @@ function drawJourney(bx,by,bw,bh){
   x.fillStyle='#111827';
   x.beginPath();x.roundRect(bx,by,bw,bh,12);x.fill();
   x.fillStyle='rgba(255,255,255,.75)';x.font='700 11px system-ui';x.textAlign='left';
-  x.fillText('YOUR RUN 📈  LEVEL '+level+(level==3?variant:''),bx+10,by+16);
+  x.fillText('YOUR RUN 📈',bx+10,by+16);
   if(journey.length<2)return;
   let vals=journey.map(p=>p.s),min=Math.min(0,...vals),max=Math.max(0,...vals);
   if(max-min<1){max+=1;min-=1}
@@ -587,8 +535,8 @@ function draw(){
   x.strokeStyle='#2f6b24';x.lineWidth=3;x.beginPath();x.moveTo(0,H-GROUND+14);x.lineTo(W,H-GROUND+14);x.stroke();
   drawHUD();
   let blink=performance.now()<invulnUntil&&Math.floor(frame/4)%2==0;
-  if(!blink){
-    let angle=state=='ready'?Math.sin(frame/18)*.08:Math.max(-.45,Math.min(1.35,bird.vy/520));
+  if(!blink&&state!='ready'){
+    let angle=Math.max(-.45,Math.min(1.35,bird.vy/520));
     x.save();x.translate(bird.x,bird.y);x.rotate(angle);
     drawLemon(0,2,0.88);
     x.fillStyle='#f5c400';x.strokeStyle='#111';x.lineWidth=2.2;
@@ -603,11 +551,9 @@ function draw(){
   if(state!='ready'){
     x.textAlign='left';x.font='900 17px system-ui';
     x.fillText('❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(Math.max(0,3-lives)),10,32);
-    x.font='800 13px system-ui';x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.65)';
-    let lvlTxt='Level '+level+(level==3?variant:'');
-    x.strokeText(lvlTxt,10,56);x.fillStyle='#fff';x.fillText(lvlTxt,10,56);
     if(best){
-      let bt='Best: '+money(best);x.strokeText(bt,10,76);x.fillStyle='#fff';x.fillText(bt,10,76);
+      x.font='800 13px system-ui';x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.65)';
+      let bt='Best: '+money(best);x.strokeText(bt,10,56);x.fillStyle='#fff';x.fillText(bt,10,56);
     }
     x.textAlign='center';
     let txt=money(score);fitFont(txt,30,W-150);
@@ -636,7 +582,7 @@ function draw(){
       x.strokeText(ln,W/2,yy);x.fillStyle=i==5?'#ea3943':'#fff';x.fillText(ln,W/2,yy);
     });
     if(best){
-      let bt='Best L'+level+': '+money(best);fitFont(bt,17,W-60);
+      let bt='Best: '+money(best);fitFont(bt,17,W-60);
       x.lineWidth=6;x.strokeStyle='rgba(0,0,0,.75)';
       x.strokeText(bt,W/2,H*0.54);
       x.fillStyle=best<0?'#ea3943':'#16c784';x.fillText(bt,W/2,H*0.54);
@@ -652,7 +598,7 @@ function draw(){
   }
   if(state=='dead'){
     let pw=Math.min(340,W-40),by=panel(pw,348);
-    x.textAlign='center';x.fillStyle='#3a2e00';
+    x.textAlign='center';
     x.font='900 34px system-ui';
     let title=score>=100000?'🏎️ LAMBO!':score>0?'🚀 IN PROFIT!':score<0?'💥 REKT':'😐 BREAK EVEN';
     x.fillStyle=score>0?'#16c784':score<0?'#3a2e00':'#8a6d00';
@@ -662,7 +608,7 @@ function draw(){
     x.fillStyle='#3a2e00';x.font='800 17px system-ui';
     x.fillText('BTC ×'+counts.btc+'  🍋 ×'+counts.lemon+'  ETH ×'+counts.eth,W/2,by+126);
     x.fillText('SOL ×'+counts.sol+'  XRP ×'+counts.xrp,W/2,by+152);
-    let bt='Best L'+level+': '+money(best);fitFont(bt,19,pw-36);
+    let bt='Best: '+money(best);fitFont(bt,19,pw-36);
     x.fillStyle=best<0?'#ea3943':'#16c784';x.fillText(bt,W/2,by+182);
     drawJourney(W/2-pw/2+18,by+196,pw-36,86);
     x.textAlign='center';
