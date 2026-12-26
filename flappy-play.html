@@ -168,7 +168,7 @@ function spawn(){
     nextSpawn=440;return;
   }
   pipeCount++;
-  let px=W+20,gap=Math.max(165,200-totalCoins()*1.0);
+  let px=W+20,gap=Math.max(158,192-totalCoins()*1.2);
   if(pipeCount<=3)gap+=22;
   let center=160+Math.random()*(playH-320);
   if(prevCenter!==null)center=Math.max(prevCenter-190,Math.min(prevCenter+190,center));
@@ -183,7 +183,7 @@ function spawn(){
       if(Math.random()<sawChance)addAnimal(px-145,animalY,'bear');
     }
   }
-  nextSpawn=305;
+  nextSpawn=295;
 }
 let last=performance.now();
 function loop(now){
@@ -219,7 +219,7 @@ function update(dt){
   if(state!='playing')return;
   bird.vy=Math.min(bird.vy+1180*dt,510);bird.y+=bird.vy*dt;
   if(bird.wing>0)bird.wing--;
-  let speed=138+Math.min(55,totalCoins()*1.8);
+  let speed=148+Math.min(65,totalCoins()*2.0);
   journeyTimer+=dt;
   if(journeyTimer>=0.25){journeyTimer=0;journey.push({s:score})}
   candleMin=Math.min(candleMin,bird.y);candleMax=Math.max(candleMax,bird.y);
