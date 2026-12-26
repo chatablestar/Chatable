@@ -42,7 +42,7 @@ const diffBox=document.getElementById('diffBox'),diffLabel=document.getElementBy
 let W=480,H=480;const GROUND=64;
 const LABELS={xrp:'XRP',sol:'SOL',eth:'ETH',lemon:'🍋',btc:'BTC'};
 const LEVEL3={
- B:{name:'3B 🐻 Bear',speed:176,cap:70,gap:178,gapMin:140,spawn:268,jump:235,bear:0.26,quantum:0.04,bull:0.18,ramp:1.7,qMin:8,qEasy:26,qHard:38}
+ B:{name:'3B 🐻 Bear',speed:176,cap:70,gap:178,gapMin:140,spawn:268,jump:235,bear:0.26,quantum:0.12,bull:0.18,ramp:1.7,qMin:5,qEasy:26,qHard:38}
 };
 let variant='B';
 let level=3;
@@ -179,7 +179,7 @@ addEventListener('keydown',e=>{
   if(e.code=='KeyP'&&(state=='playing'||state=='paused')){state=='playing'?state='paused':resume();setUI()}
 });
 function clampY(y){return Math.max(80,Math.min(H-GROUND-80,y))}
-function addAnimal(ax,ay,kind){saws.push({x:ax,y:clampY(ay),r:22,spin:Math.random()*6,bob:Math.random()*6,kind:kind})}
+function addAnimal(ax,ay,kind,hard){saws.push({x:ax,y:clampY(ay),r:22,spin:Math.random()*6,bob:Math.random()*6,kind:kind,hard:!!hard})}
 function spawn(){
   let playH=H-GROUND,d=D();
   if(totalCoins()>=3&&Math.random()<0.18){
@@ -207,10 +207,14 @@ function spawn(){
     else if(roll<d.quantum+bullChance)kind='bull';
     else if(totalCoins()>=2&&roll<d.quantum+bullChance+d.bear)kind='bear';
     if(kind){
+      let hard=kind=='quantum'&&Math.random()<0.5;
+      let offset=kind=='quantum'
+        ? (hard?65+Math.random()*40:130+Math.random()*45)
+        : 110+Math.random()*55;
       let animalY=kind=='bull'
         ? center+(Math.random()*100-50)
-        : center+(Math.random()<0.5?-1:1)*(110+Math.random()*55);
-      addAnimal(px-145,animalY,kind);
+        : center+(Math.random()<0.5?-1:1)*offset;
+      addAnimal(px-145,animalY,kind,hard);
       if(kind!='bull')dangerCooldown=2;
     }
   }
@@ -282,7 +286,7 @@ function update(dt){
   }
   for(let s of saws){
     s.x-=speed*dt;s.spin+=dt*1.6;s.bob+=dt*2.4;
-    let hitR=s.kind=='bull'?48:34;
+    let hitR=s.kind=='bull'?48:s.kind=='quantum'?(s.hard?42:30):34;
     if(!s.dead&&Math.hypot(bird.x-s.x,bird.y-(s.y+Math.sin(s.bob)*8))<hitR)hitAnimal(s);
   }
   pipes=pipes.filter(p=>p.x>-100);trail=trail.filter(h=>h.x>-50&&!h.taken);
@@ -478,7 +482,8 @@ function drawBull(s){
 function drawQuantum(s){
   let sy=s.y+Math.sin(s.bob)*8;
   x.save();x.translate(s.x,sy);
-  x.shadowColor='#b26bff';x.shadowBlur=14;
+  if(s.hard)x.scale(1.18,1.18);
+  x.shadowColor='#b26bff';x.shadowBlur=s.hard?24:14;
   let widths=[34,28,21,14];
   widths.forEach((w,i)=>{
     let yy=-24+i*13;
