@@ -47,14 +47,13 @@ const startBtn=document.getElementById('startBtn'),pauseBtn=document.getElementB
 const diffBox=document.getElementById('diffBox'),diffLabel=document.getElementById('diffLabel');
 let W=480,H=480;const GROUND=64;
 const LABELS={xrp:'XRP',sol:'SOL',eth:'ETH',lemon:'🍋',btc:'BTC'};
-// speed, speedCap, gap, gapMin, spawnDist, jump, bearChance, quantumChance, quantumMinCoins, qRadEasy, qRadHard
 const DIFFS=[
  null,
- {name:'1 🍋 Lemonade', speed:165,cap:85, gap:182,gapMin:142,spawn:272,jump:225,bear:0.16,quantum:0.14,qMin:5, qEasy:26,qHard:40},
- {name:'2 🍋🍋 Zesty',   speed:178,cap:95, gap:174,gapMin:136,spawn:262,jump:245,bear:0.20,quantum:0.17,qMin:5, qEasy:28,qHard:43},
- {name:'3 🔥 Spicy',    speed:192,cap:105,gap:166,gapMin:130,spawn:252,jump:265,bear:0.24,quantum:0.20,qMin:4, qEasy:30,qHard:46},
- {name:'4 💀 Sour',     speed:208,cap:115,gap:158,gapMin:124,spawn:242,jump:285,bear:0.28,quantum:0.24,qMin:4, qEasy:32,qHard:49},
- {name:'5 ⚛️ QUANTUM',  speed:225,cap:130,gap:150,gapMin:118,spawn:232,jump:310,bear:0.33,quantum:0.30,qMin:3, qEasy:34,qHard:52}
+ {name:'1 🍋 Lemonade', speed:165,cap:85, gap:182,gapMin:142,spawn:272,jump:225,bear:0.16,quantum:0.14, qMin:5,qEasy:26,qHard:40},
+ {name:'2 🍋 Zesty',    speed:172,cap:90, gap:178,gapMin:139,spawn:267,jump:235,bear:0.18,quantum:0.155,qMin:5,qEasy:27,qHard:42},
+ {name:'3 🍋🍋 Tangy',  speed:179,cap:95, gap:174,gapMin:136,spawn:262,jump:245,bear:0.20,quantum:0.17, qMin:5,qEasy:28,qHard:43},
+ {name:'4 🔥 Spicy',    speed:185,cap:100,gap:170,gapMin:133,spawn:257,jump:255,bear:0.22,quantum:0.185,qMin:4,qEasy:29,qHard:45},
+ {name:'5 🔥🔥 Hot',    speed:192,cap:105,gap:166,gapMin:130,spawn:252,jump:265,bear:0.24,quantum:0.20, qMin:4,qEasy:30,qHard:46}
 ];
 let level=1;
 try{level=Math.min(5,Math.max(1,+localStorage.getItem('flappyLevel')||1))}catch(e){}
