@@ -6,11 +6,11 @@
 <title>Flappy Lemon 🍋</title>
 <meta property="og:title" content="Flappy Lemon 🍋">
 <meta property="og:description" content="Tap to play. Dodge the Bear, escape Quantum, ride the Bull. Made for @lemonadecoinsol">
-<meta property="og:image" content="https://chatablestar.github.io/Chatable/preview.jpg">
+<meta property="og:image" content="preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Flappy Lemon 🍋">
 <meta name="twitter:description" content="Tap to play. Dodge the Bear, escape Quantum, ride the Bull. Made for @lemonadecoinsol">
-<meta name="twitter:image" content="https://chatablestar.github.io/Chatable/preview.jpg">
+<meta name="twitter:image" content="preview.jpg">
 <style>
 *{box-sizing:border-box;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline:none}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#aee7ff}
@@ -73,11 +73,9 @@ const LEVEL3={
  B:{name:'3B 🐻 Bear',     speed:176,cap:70,gap:178,gapMin:140,spawn:268,jump:235,bear:0.26,quantum:0.04,bull:0.18,ramp:1.7,qMin:8,qEasy:26,qHard:38},
  C:{name:'3C ⚛️ Quantum',  speed:176,cap:70,gap:178,gapMin:140,spawn:268,jump:235,bear:0.06,quantum:0.22,bull:0.12,ramp:1.7,qMin:5,qEasy:26,qHard:38}
 };
-let variant='A';
-try{variant=localStorage.getItem('flappyVariant')||'A'}catch(e){}
-if(!LEVEL3[variant])variant='A';
-let level=1;
-try{level=Math.min(5,Math.max(1,+localStorage.getItem('flappyLevel')||1))}catch(e){}
+let variant='B';
+let level=3;
+try{localStorage.setItem('flappyVariant','B');localStorage.setItem('flappyLevel',3)}catch(e){}
 function D(){return level==3?LEVEL3[variant]:DIFFS[level]}
 let prices={btc:49300,eth:1568,sol:60.8,xrp:0.81};
 let liveOK=false;
@@ -609,7 +607,7 @@ function draw(){
     let lvlTxt='Level '+level+(level==3?variant:'');
     x.strokeText(lvlTxt,10,56);x.fillStyle='#fff';x.fillText(lvlTxt,10,56);
     if(best){
-      let bt='Best: '+money(best);x.strokeText(bt,10,76);x.fillText(bt,10,76);
+      let bt='Best: '+money(best);x.strokeText(bt,10,76);x.fillStyle='#fff';x.fillText(bt,10,76);
     }
     x.textAlign='center';
     let txt=money(score);fitFont(txt,30,W-150);
