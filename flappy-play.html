@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Flappy Lemon 🍋</title>
+<meta property="og:title" content="Flappy Lemon 🍋">
+<meta property="og:description" content="Tap to play. Dodge the Bear, escape Quantum, ride the Bull. Made for @lemonadecoinsol">
+<meta property="og:image" content="preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Flappy Lemon 🍋">
+<meta name="twitter:description" content="Tap to play. Dodge the Bear, escape Quantum, ride the Bull. Made for @lemonadecoinsol">
+<meta name="twitter:image" content="preview.jpg">
 <style>
 *{box-sizing:border-box;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline:none}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#aee7ff}
@@ -13,13 +20,14 @@ canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-acti
 #pauseBtn{right:10px;top:50%;transform:translateY(-50%);display:none;font-size:24px;padding:10px 14px}
 .bigbtn{left:50%;top:58%;transform:translate(-50%,-50%);font-size:26px;padding:14px 42px;background:#ffd93d;border:3px solid #d9a400;box-shadow:0 4px 0 #d9a400}
 .bigbtn:active{transform:translate(-50%,-46%);box-shadow:0 1px 0 #d9a400}
-#startBtn{top:76%}
+#startBtn{top:78%}
 #resumeBtn{display:none;left:auto;right:10px;top:50%;transform:translateY(-50%);font-size:22px;padding:14px 22px;z-index:6}
 #resumeBtn:active{transform:translateY(-46%)}
 #shareBtn{display:none;top:86%;font-size:20px;padding:12px 30px;z-index:6}
-#diffBox{position:fixed;z-index:6;left:50%;top:60%;transform:translate(-50%,-50%);text-align:center}
+#diffBox{position:fixed;z-index:6;left:50%;top:58%;transform:translate(-50%,-50%);text-align:center}
 #diffLabel{font-weight:900;color:#3a2e00;font-size:16px;margin-bottom:8px;text-shadow:0 1px 0 rgba(255,255,255,.8)}
 #diffRow{display:flex;gap:8px;justify-content:center}
+#variantRow{display:none;gap:8px;justify-content:center;margin-top:8px}
 .diffBtn{width:52px;height:52px;border-radius:16px;border:3px solid #d9a400;background:rgba(255,255,255,.85);font-size:22px;font-weight:900;color:#3a2e00;cursor:pointer}
 .diffBtn.sel{background:#ffd93d;transform:scale(1.12);box-shadow:0 4px 0 #d9a400}
 </style>
@@ -36,6 +44,11 @@ canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-acti
     <button class="diffBtn" data-lvl="3">3</button>
     <button class="diffBtn" data-lvl="4">4</button>
     <button class="diffBtn" data-lvl="5">5</button>
+  </div>
+  <div id="variantRow">
+    <button class="diffBtn varBtn" data-var="A">A</button>
+    <button class="diffBtn varBtn" data-var="B">B</button>
+    <button class="diffBtn varBtn" data-var="C">C</button>
   </div>
 </div>
 <button class="btn bigbtn" id="startBtn">▶ Start</button>
@@ -55,9 +68,17 @@ const DIFFS=[
  {name:'4 🔥 Spicy',    speed:185,cap:100,gap:170,gapMin:133,spawn:257,jump:255,bear:0.22,quantum:0.185,qMin:4,qEasy:29,qHard:45},
  {name:'5 🔥🔥 Hot',    speed:192,cap:105,gap:166,gapMin:130,spawn:252,jump:265,bear:0.24,quantum:0.20, qMin:4,qEasy:30,qHard:46}
 ];
+const LEVEL3={
+ A:{name:'3A 🍋 Balanced', speed:176,cap:70,gap:178,gapMin:140,spawn:268,jump:235,bear:0.14,quantum:0.10,bull:0.14,ramp:1.7,qMin:6,qEasy:26,qHard:38},
+ B:{name:'3B 🐻 Bear',     speed:176,cap:70,gap:178,gapMin:140,spawn:268,jump:235,bear:0.26,quantum:0.04,bull:0.18,ramp:1.7,qMin:8,qEasy:26,qHard:38},
+ C:{name:'3C ⚛️ Quantum',  speed:176,cap:70,gap:178,gapMin:140,spawn:268,jump:235,bear:0.06,quantum:0.22,bull:0.12,ramp:1.7,qMin:5,qEasy:26,qHard:38}
+};
+let variant='A';
+try{variant=localStorage.getItem('flappyVariant')||'A'}catch(e){}
+if(!LEVEL3[variant])variant='A';
 let level=1;
 try{level=Math.min(5,Math.max(1,+localStorage.getItem('flappyLevel')||1))}catch(e){}
-function D(){return DIFFS[level]}
+function D(){return level==3?LEVEL3[variant]:DIFFS[level]}
 let prices={btc:49300,eth:1568,sol:60.8,xrp:0.81};
 let liveOK=false;
 function coinValue(type){if(type=='lemon')return 1;return prices[type]}
@@ -88,7 +109,7 @@ function resize(){
   if(bird)bird.x=Math.min(140,Math.max(75,W*0.23));
 }
 let state='ready',score=0,best=0,frame=0,deadAt=0,lives=3,respawnAt=0,invulnUntil=0;
-let mode=null,modeUntil=0,modeDur=10,pipeCount=0,prevCenter=null,journey=[{s:0}],journeyTimer=0;
+let mode=null,modeUntil=0,modeDur=10,pipeCount=0,prevCenter=null,journey=[{s:0}],journeyTimer=0,dangerCooldown=0;
 function loadBest(){try{best=+localStorage.getItem('flappyBest'+level)||0}catch(e){best=0}}
 loadBest();
 let bird,pipes,saws,pops,trail,spawnDist,nextSpawn,counts,candles,candleTimer,candleOpen,candleMin,candleMax;
@@ -130,15 +151,25 @@ function sndBull(){[523,659,784,1046].forEach((f,i)=>tone(f,f,0.16,'triangle',0.
 function sndBear(){[392,330,262,196].forEach((f,i)=>tone(f,f*0.94,0.2,'sawtooth',0.1,i*0.1))}
 function sndHit(){tone(200,55,0.35,'sawtooth',0.2);tone(120,40,0.4,'square',0.1,0.03)}
 function refreshDiffUI(){
-  document.querySelectorAll('.diffBtn').forEach(b=>b.classList.toggle('sel',+b.dataset.lvl==level));
+  document.querySelectorAll('.diffBtn[data-lvl]').forEach(b=>b.classList.toggle('sel',+b.dataset.lvl==level));
+  document.querySelectorAll('.varBtn').forEach(b=>b.classList.toggle('sel',b.dataset.var==variant));
+  document.getElementById('variantRow').style.display=level==3?'flex':'none';
   diffLabel.textContent='Difficulty: '+D().name;
 }
-document.querySelectorAll('.diffBtn').forEach(b=>{
+document.querySelectorAll('.diffBtn[data-lvl]').forEach(b=>{
   b.addEventListener('pointerdown',e=>{
     e.preventDefault();e.stopPropagation();audio();
     level=+b.dataset.lvl;
     try{localStorage.setItem('flappyLevel',level)}catch(err){}
     loadBest();refreshDiffUI();tone(700+level*120,700+level*120,0.1,'triangle',0.15);
+  });
+});
+document.querySelectorAll('.varBtn').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{
+    e.preventDefault();e.stopPropagation();audio();
+    variant=b.dataset.var;
+    try{localStorage.setItem('flappyVariant',variant)}catch(err){}
+    refreshDiffUI();tone(800,800,0.1,'triangle',0.15);
   });
 });
 refreshDiffUI();
@@ -151,7 +182,7 @@ function setUI(){
 }
 function reset(){
   bird={x:100,y:H/2-20,vy:0,r:14,wing:0};
-  pipes=[];saws=[];pops=[];trail=[];score=0;lives=3;mode=null;pipeCount=0;prevCenter=null;journey=[{s:0}];journeyTimer=0;
+  pipes=[];saws=[];pops=[];trail=[];score=0;lives=3;mode=null;pipeCount=0;dangerCooldown=0;prevCenter=null;journey=[{s:0}];journeyTimer=0;
   counts={xrp:0,sol:0,eth:0,lemon:0,btc:0};
   candles=[];candleTimer=0;candleOpen=bird.y;candleMin=bird.y;candleMax=bird.y;
   spawnDist=0;nextSpawn=60;resize();setUI();
@@ -166,7 +197,7 @@ document.getElementById('fs').addEventListener('pointerdown',e=>{
 });
 shareBtn.addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();
-  let text='I got '+money(score)+' on Flappy Lemon 🍋 Level '+level+'\nBTC ×'+counts.btc+'  ETH ×'+counts.eth+'  SOL ×'+counts.sol+'  XRP ×'+counts.xrp+'\nMade for @lemonadecoinsol\nCan you beat it? https://chatablestar.github.io/Chatable/flappy-play.html';
+  let text='I got '+money(score)+' on Flappy Lemon 🍋 Level '+level+(level==3?variant:'')+'\nBTC ×'+counts.btc+'  ETH ×'+counts.eth+'  SOL ×'+counts.sol+'  XRP ×'+counts.xrp+'\nMade for @lemonadecoinsol\nCan you beat it? https://chatablestar.github.io/Chatable/flappy-play.html';
   draw();
   cv.toBlob(async blob=>{
     let file=blob?new File([blob],'flappy-lemon.png',{type:'image/png'}):null;
@@ -199,6 +230,7 @@ addEventListener('keydown',e=>{
   if(e.code=='Space'||e.code=='ArrowUp'){e.preventDefault();flap()}
   if(e.code=='KeyP'&&(state=='playing'||state=='paused')){state=='playing'?state='paused':resume();setUI()}
   if(state=='ready'&&e.key>='1'&&e.key<='5'){level=+e.key;loadBest();refreshDiffUI()}
+  if(state=='ready'&&level==3&&'abcABC'.includes(e.key)){variant=e.key.toUpperCase();refreshDiffUI()}
 });
 function clampY(y){return Math.max(80,Math.min(H-GROUND-80,y))}
 function addAnimal(ax,ay,kind){saws.push({x:ax,y:clampY(ay),r:22,spin:Math.random()*6,bob:Math.random()*6,kind:kind})}
@@ -207,8 +239,9 @@ function spawn(){
   if(totalCoins()>=3&&Math.random()<0.18){
     let baseY=150+Math.random()*(playH-300),arc=Math.random()<0.5?1:-1;
     for(let i=0;i<5;i++)trail.push({x:W+30+i*44,y:baseY+arc*Math.sin(i/4*Math.PI)*50,taken:false,type:i==4&&Math.random()<0.45?pickItem():'xrp'});
-    addAnimal(W+110,baseY-120,Math.random()<0.35?'bull':'bear');
-    addAnimal(W+290,baseY+120,Math.random()<0.45?'bull':'bear');
+    addAnimal(W+110,baseY-140,'bull');
+    addAnimal(W+290,baseY+140,Math.random()<0.6?'bull':'bear');
+    dangerCooldown=2;
     nextSpawn=440;return;
   }
   pipeCount++;
@@ -219,12 +252,20 @@ function spawn(){
   center=Math.max(150,Math.min(playH-150,center));prevCenter=center;
   pipes.push({x:px,w:62,gapY:center-gap/2,gapH:gap,itemY:center+(Math.random()*50-25),itemTaken:false,type:pickItem()});
   if(pipeCount>3){
-    let animalY=center+(Math.random()*140-70);
-    if(totalCoins()>=d.qMin&&Math.random()<d.quantum)addAnimal(px-145,animalY,'quantum');
-    else if(Math.random()<0.08)addAnimal(px-145,animalY,'bull');
-    else{
-      let sawChance=totalCoins()<2?0:Math.min(0.45,d.bear+totalCoins()*0.012);
-      if(Math.random()<sawChance)addAnimal(px-145,animalY,'bear');
+    let kind=null,roll=Math.random();
+    let bullChance=d.bull||0.08;
+    if(dangerCooldown>0){
+      dangerCooldown--;
+      if(roll<bullChance)kind='bull';
+    }else if(totalCoins()>=d.qMin&&roll<d.quantum)kind='quantum';
+    else if(roll<d.quantum+bullChance)kind='bull';
+    else if(totalCoins()>=2&&roll<d.quantum+bullChance+d.bear)kind='bear';
+    if(kind){
+      let animalY=kind=='bull'
+        ? center+(Math.random()*100-50)
+        : center+(Math.random()<0.5?-1:1)*(110+Math.random()*55);
+      addAnimal(px-145,animalY,kind);
+      if(kind!='bull')dangerCooldown=2;
     }
   }
   nextSpawn=d.spawn;
@@ -267,7 +308,7 @@ function update(dt){
   if(state!='playing')return;
   bird.vy=Math.min(bird.vy+1180*dt,510);bird.y+=bird.vy*dt;
   if(bird.wing>0)bird.wing--;
-  let speed=D().speed+Math.min(D().cap,totalCoins()*2.6);
+  let speed=D().speed+Math.min(D().cap,totalCoins()*(D().ramp||2.6));
   journeyTimer+=dt;
   if(journeyTimer>=0.25){journeyTimer=0;journey.push({s:score})}
   candleMin=Math.min(candleMin,bird.y);candleMax=Math.max(candleMax,bird.y);
@@ -295,7 +336,8 @@ function update(dt){
   }
   for(let s of saws){
     s.x-=speed*dt;s.spin+=dt*1.6;s.bob+=dt*2.4;
-    if(!s.dead&&Math.hypot(bird.x-s.x,bird.y-(s.y+Math.sin(s.bob)*8))<42)hitAnimal(s);
+    let hitR=s.kind=='bull'?48:34;
+    if(!s.dead&&Math.hypot(bird.x-s.x,bird.y-(s.y+Math.sin(s.bob)*8))<hitR)hitAnimal(s);
   }
   pipes=pipes.filter(p=>p.x>-100);trail=trail.filter(h=>h.x>-50&&!h.taken);
   saws=saws.filter(s=>s.x>-60&&!s.dead);
@@ -310,7 +352,7 @@ function die(){
   pops.push({x:W/2,y:H*0.32,life:70,text:'💥 LIQUIDATED -$'+fmtAmt(cost),col:'#ea3943',big:true});
   if(lives>0){
     state='respawn';respawnAt=performance.now()+1200;
-    pipes=[];saws=[];trail=[];candles=[];prevCenter=null;
+    pipes=[];saws=[];trail=[];candles=[];prevCenter=null;dangerCooldown=2;
     bird.y=H/2-20;bird.vy=0;spawnDist=0;nextSpawn=240;
     candleOpen=bird.y;candleMin=bird.y;candleMax=bird.y;
   }else{
@@ -332,7 +374,7 @@ function drawJourney(bx,by,bw,bh){
   x.fillStyle='#111827';
   x.beginPath();x.roundRect(bx,by,bw,bh,12);x.fill();
   x.fillStyle='rgba(255,255,255,.75)';x.font='700 11px system-ui';x.textAlign='left';
-  x.fillText('YOUR RUN 📈  LEVEL '+level,bx+10,by+16);
+  x.fillText('YOUR RUN 📈  LEVEL '+level+(level==3?variant:''),bx+10,by+16);
   if(journey.length<2)return;
   let vals=journey.map(p=>p.s),min=Math.min(0,...vals),max=Math.max(0,...vals);
   if(max-min<1){max+=1;min-=1}
@@ -564,7 +606,8 @@ function draw(){
     x.textAlign='left';x.font='900 17px system-ui';
     x.fillText('❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(Math.max(0,3-lives)),10,32);
     x.font='800 13px system-ui';x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.65)';
-    x.strokeText('Level '+level,10,56);x.fillStyle='#fff';x.fillText('Level '+level,10,56);
+    let lvlTxt='Level '+level+(level==3?variant:'');
+    x.strokeText(lvlTxt,10,56);x.fillStyle='#fff';x.fillText(lvlTxt,10,56);
     if(best){
       let bt='Best: '+money(best);x.strokeText(bt,10,76);x.fillText(bt,10,76);
     }
@@ -597,8 +640,8 @@ function draw(){
     if(best){
       let bt='Best L'+level+': '+money(best);fitFont(bt,17,W-60);
       x.lineWidth=6;x.strokeStyle='rgba(0,0,0,.75)';
-      x.strokeText(bt,W/2,H*0.685);
-      x.fillStyle=best<0?'#ea3943':'#16c784';x.fillText(bt,W/2,H*0.685);
+      x.strokeText(bt,W/2,H*0.54);
+      x.fillStyle=best<0?'#ea3943':'#16c784';x.fillText(bt,W/2,H*0.54);
     }
     x.font='800 14px system-ui';x.lineWidth=5;x.strokeStyle='rgba(0,0,0,.65)';
     x.strokeText('Made for @lemonadecoinsol 🍋',W/2,H-GROUND-12);
