@@ -4,33 +4,39 @@
 <title>LNN - Lemon News Network</title>
 <style>
 *{margin:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
-body{background:#111;color:#fff;overflow-x:hidden}
+body{background:#0d0d0d;color:#fff;overflow-x:hidden}
 .top{background:#000;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:4px solid #ffd400}
-.logo{font-size:34px;font-weight:900;color:#ffd400}.logo span{color:#fff;font-size:15px;display:block;letter-spacing:2px}
-.live{background:#e60000;padding:8px 14px;font-weight:900;border-radius:6px;animation:p 1s infinite}
+.logo{font-size:36px;font-weight:900;color:#ffd400;line-height:1}.logo span{color:#fff;font-size:14px;display:block;letter-spacing:3px;margin-top:4px}
+.live{background:#e60000;padding:8px 14px;font-weight:900;border-radius:6px;animation:p 1s infinite;text-align:center}
 @keyframes p{50%{opacity:.45}}
-#clock{font-weight:700;text-align:right}
-.main{display:grid;grid-template-columns:1fr 320px;gap:14px;padding:14px}
-@media(max-width:800px){.main{grid-template-columns:1fr}}
-.stage{background:linear-gradient(160deg,#3a2f00,#191919 60%);border:3px solid #ffd400;border-radius:16px;padding:18px;text-align:center;position:relative;overflow:hidden}
-.stage:before{content:"LEMON NEWS NETWORK";position:absolute;top:12px;left:0;right:0;color:#ffffff22;font-weight:900;font-size:34px;letter-spacing:3px}
-#lemon{width:230px;max-width:65vw;cursor:pointer;position:relative;z-index:2;animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px) rotate(-1deg)}}
-#mouth{transition:.08s;transform-origin:center}
-.talking #mouth{animation:talk .18s infinite alternate}
-@keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
-.breaking{background:#e60000;font-weight:900;padding:9px;font-size:20px;border-radius:8px;margin:12px 0;position:relative;z-index:2}
-#headline{font-size:clamp(24px,4vw,42px);line-height:1.15;font-weight:900;min-height:100px;position:relative;z-index:2}
-#meta{color:#ffd400;font-weight:700;margin:12px}
-button{background:#ffd400;border:0;padding:14px 20px;font-size:17px;font-weight:900;border-radius:999px;cursor:pointer;margin:5px}
-button.alt{background:#fff}
+#clock{font-weight:700;text-align:right;margin-top:5px}
+.main{display:grid;grid-template-columns:1fr 330px;gap:14px;padding:14px}
+@media(max-width:820px){.main{grid-template-columns:1fr}}
+.stage{background:radial-gradient(circle at 50% 28%,#5a4700,#191919 68%);border:3px solid #ffd400;border-radius:18px;padding:18px;text-align:center;position:relative;overflow:hidden}
+.stage:before{content:"LNN • LNN • LNN";position:absolute;top:14px;left:0;right:0;color:#ffffff18;font-weight:900;font-size:30px;letter-spacing:4px}
+#lemon{width:250px;max-width:70vw;cursor:pointer;position:relative;z-index:2;filter:drop-shadow(0 18px 22px #000a);animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px) rotate(-.6deg)}}
+#mouth{transform-origin:150px 205px}
+.talking #mouth{animation:talk .16s infinite alternate}
+@keyframes talk{from{transform:scaleY(.3)}to{transform:scaleY(1.3)}}
+.desk{background:linear-gradient(#2b2b2b,#111);border-top:5px solid #ffd400;border-radius:0 0 14px 14px;padding:10px;font-weight:900;letter-spacing:2px;color:#ffd400;margin:-34px auto 14px;max-width:430px;position:relative;z-index:3}
+.breaking{background:#e60000;font-weight:900;padding:10px;font-size:20px;border-radius:8px;margin:8px 0 14px}
+#photo{width:100%;max-height:280px;object-fit:cover;border-radius:12px;display:none;margin-bottom:14px;border:2px solid #ffd400}
+#headline{font-size:clamp(25px,4vw,42px);line-height:1.15;font-weight:900}
+#headline a{color:#fff;text-decoration:none}
+#summary{color:#e8e8e8;font-size:18px;line-height:1.5;margin:14px auto;max-width:720px}
+#meta{color:#ffd400;font-weight:700;margin:10px}
+button,.readbtn{background:#ffd400;color:#000;border:0;padding:14px 20px;font-size:16px;font-weight:900;border-radius:999px;cursor:pointer;margin:5px;display:inline-block;text-decoration:none}
+button.alt{background:#fff}.readbtn{background:#e60000;color:#fff}
 .side{display:flex;flex-direction:column;gap:14px}
-.box{background:#1d1d1d;border:2px solid #ffd400;border-radius:14px;padding:14px}
+.box{background:#1b1b1b;border:2px solid #ffd400;border-radius:14px;padding:14px}
 .box h3{color:#ffd400;margin-bottom:10px}
-.box li{margin:0 0 10px 18px;line-height:1.35}
-.big{font-size:28px;font-weight:900;color:#ffd400}
+.box li{margin:0 0 12px 20px;line-height:1.35}
+.box li a{color:#fff;text-decoration:none;font-weight:700}
+.box li a:active{color:#ffd400}
+.big{font-size:27px;font-weight:900;color:#ffd400}
 .ticker{background:#ffd400;color:#000;font-weight:900;overflow:hidden;white-space:nowrap;padding:12px 0;font-size:18px}
-#tick{display:inline-block;padding-left:100%;animation:tick 38s linear infinite}
+#tick{display:inline-block;padding-left:100%;animation:tick 42s linear infinite}
 @keyframes tick{to{transform:translateX(-100%)}}
 .foot{text-align:center;padding:14px;color:#ccc;font-weight:700}
 a{color:#ffd400}
@@ -40,64 +46,83 @@ a{color:#ffd400}
 
 <div class="main">
 <section class="stage" id="stage">
-<svg id="lemon" viewBox="0 0 300 300" onclick="talkNow()">
-<ellipse cx="150" cy="165" rx="105" ry="120" fill="#ffd400" stroke="#c79a00" stroke-width="6"/>
-<path d="M150 48 Q175 5 225 18 Q205 62 155 58" fill="#2eaa3e"/>
-<rect x="58" y="105" width="78" height="48" rx="18" fill="#111"/><rect x="164" y="105" width="78" height="48" rx="18" fill="#111"/>
-<rect x="132" y="120" width="36" height="10" fill="#111"/><path d="M58 118 L30 100 M242 118 L270 100" stroke="#111" stroke-width="10"/>
-<path d="M72 116 L112 116 M178 116 L218 116" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".55"/>
-<ellipse id="mouth" cx="150" cy="218" rx="34" ry="18" fill="#7a3b00"/>
-<path d="M112 205 Q150 242 188 205" fill="none" stroke="#7a3b00" stroke-width="7" stroke-linecap="round"/>
-<circle cx="92" cy="190" r="14" fill="#ffb84d" opacity=".8"/><circle cx="208" cy="190" r="14" fill="#ffb84d" opacity=".8"/>
+<svg id="lemon" viewBox="0 0 300 330" onclick="talkNow()">
+<defs>
+<radialGradient id="lg" cx="35%" cy="28%"><stop offset="0%" stop-color="#fff59a"/><stop offset="45%" stop-color="#ffd400"/><stop offset="100%" stop-color="#e0a800"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#444"/><stop offset="45%" stop-color="#050505"/><stop offset="100%" stop-color="#222"/></linearGradient>
+<linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#65d95e"/><stop offset="100%" stop-color="#178a2c"/></linearGradient>
+</defs>
+<path d="M82 300 Q92 238 150 232 Q208 238 218 300 L228 330 L72 330 Z" fill="#151a24"/>
+<path d="M128 240 L150 282 L172 240 L160 234 L140 234 Z" fill="#fff"/>
+<path d="M144 246 L156 246 L153 300 L150 312 L147 300 Z" fill="#e60000"/>
+<path d="M150 38 C205 38 238 92 232 152 C227 205 195 248 150 248 C105 248 73 205 68 152 C62 92 95 38 150 38Z" fill="url(#lg)" stroke="#b98200" stroke-width="4"/>
+<ellipse cx="104" cy="92" rx="34" ry="52" fill="#fff" opacity=".28" transform="rotate(-18 104 92)"/>
+<path d="M150 42 Q160 8 196 4 Q218 2 232 14 Q214 48 166 52 Q154 52 150 42Z" fill="url(#leaf)"/>
+<path d="M158 44 Q194 28 226 15" stroke="#0d6420" stroke-width="3" fill="none"/>
+<path d="M62 118 L34 104 M238 118 L266 104" stroke="#111" stroke-width="9" stroke-linecap="round"/>
+<path d="M64 108 Q64 96 80 96 L126 96 Q140 96 138 112 L134 136 Q132 152 112 152 L88 152 Q66 152 64 128Z" fill="url(#shade)"/>
+<path d="M236 108 Q236 96 220 96 L174 96 Q160 96 162 112 L166 136 Q168 152 188 152 L212 152 Q234 152 236 128Z" fill="url(#shade)"/>
+<rect x="136" y="108" width="28" height="9" rx="4" fill="#111"/>
+<path d="M76 108 L118 108 M182 108 L224 108" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".65"/>
+<ellipse id="mouth" cx="150" cy="205" rx="27" ry="14" fill="#6b2d00"/>
+<path d="M118 194 Q150 224 182 194" fill="none" stroke="#6b2d00" stroke-width="6" stroke-linecap="round"/>
+<circle cx="94" cy="182" r="13" fill="#ff9d2e" opacity=".55"/><circle cx="206" cy="182" r="13" fill="#ff9d2e" opacity=".55"/>
 </svg>
+<div class="desk">🍋 LNN NEWS DESK</div>
 <div class="breaking">BREAKING HAPPY NEWS</div>
+<img id="photo" alt="">
 <div id="headline">Loading today's good news...</div>
+<p id="summary"></p>
 <div id="meta">LNN Studio</div>
+<a class="readbtn" id="readBtn" href="#" target="_blank" rel="noopener">📰 READ FULL STORY</a><br>
 <button id="soundBtn" onclick="toggleSound()">🔊 TURN SOUND ON</button>
-<button class="alt" onclick="nextStory(true)">NEXT STORY ➜</button>
+<button class="alt" onclick="nextStory()">NEXT STORY ➜</button>
 </section>
 
 <aside class="side">
 <div class="box"><h3>☀️ LEMON WEATHER</h3><div class="big">100% MOMENTS</div><p>Chance of a good moment today if you look for one.</p></div>
 <div class="box"><h3>⏳ COUNTDOWN TO 2027</h3><div class="big" id="count">--</div><p>Don't wait for 2027. Make the change today.</p></div>
 <div class="box"><h3>📈 HAPPY MARKETS</h3><p>SMILES <b style="color:#4dff6a">+12%</b><br>KINDNESS <b style="color:#4dff6a">+8%</b><br>GREED <b style="color:#ff5555">-99%</b><br><b>MOMENTS &gt; MONEY</b></p></div>
-<div class="box"><h3>🔥 TRENDING HAPPY</h3><ol id="trend"></ol></div>
+<div class="box"><h3>🔥 TRENDING HAPPY</h3><ol id="trend"></ol><p style="color:#aaa">Tap any story to read it.</p></div>
 <div class="box"><h3>🎮 PLAY</h3><p><a href="flappy-play.html">Play Flappy Lemon</a></p></div>
 </aside></div>
 
-<div class="ticker"><div id="tick">🍋 LNN LIVE +++ ONLY GOOD NEWS +++ NO WARS +++ NO GREED +++ MOMENTS &gt; MONEY +++ MAY GOD PROTECT EVERYONE +++</div></div>
+<div class="ticker"><div id="tick">🍋 LNN LIVE +++ ONLY GOOD NEWS +++ MOMENTS &gt; MONEY +++</div></div>
 <div class="foot">LNN 🍋 Live happy moments, 24/7. Tap the lemon and he talks.</div>
 
 <script>
 let stories=[
-{t:"Stranger pays for a whole family's shopping and walks away smiling",s:"Lemon Moments"},
-{t:"2026 was the year of wars and greed. 2027 will be the year of people and kindness",s:"LNN Studio"},
-{t:"Small moments beat big money, every single day",s:"Lemon Moments"},
-{t:"Someone, somewhere, is having the best day of their life today",s:"LNN Studio"}];
+{t:"2026 was the year of wars and greed. Let 2027 be the year of people, kindness and community",x:"That is the comeback we need. One person, one idea, one happy moment at a time.",s:"LNN Studio",u:"#"},
+{t:"Small moments beat big money, every single day",x:"Smile more, stress less, and enjoy the people around you while you can.",s:"Lemon Moments",u:"#"}];
 let i=0,sound=false;
-const bad=/war|kill|dead|death|crash|attack|bomb|shoot|murder|scam|fraud|abuse|terror|violence|disease|cancer|arrest|prison/i;
+const bad=/war|kill|dead|death|crash|attack|bomb|shoot|murder|scam|fraud|abuse|terror|violence|arrest|prison/i;
+const clean=h=>{let d=document.createElement("div");d.innerHTML=h||"";return d.textContent.replace(/\s+/g," ").trim()};
 function show(){
  let s=stories[i%stories.length];
- headline.textContent=s.t;
+ headline.innerHTML=s.u&&s.u!="#"?'<a href="'+s.u+'" target="_blank" rel="noopener">'+s.t+'</a>':s.t;
+ summary.textContent=s.x||"";
  meta.textContent="Source: "+s.s+(s.d?" • "+s.d:"");
- trend.innerHTML=stories.slice(0,5).map(x=>"<li>"+x.t+"</li>").join("");
- tick.textContent="🍋 LNN LIVE +++ "+stories.map(x=>x.t.toUpperCase()).join(" +++ ")+" +++ MOMENTS > MONEY +++";
- if(sound)speak(s.t);
+ readBtn.href=s.u||"#";readBtn.style.display=s.u&&s.u!="#"?"inline-block":"none";
+ if(s.img){photo.src=s.img;photo.style.display="block"}else photo.style.display="none";
+ trend.innerHTML=stories.slice(0,6).map(x=>'<li>'+(x.u&&x.u!="#"?'<a href="'+x.u+'" target="_blank" rel="noopener">'+x.t+'</a>':x.t)+'</li>').join("");
+ tick.textContent="🍋 LNN LIVE +++ "+stories.map(x=>x.t.toUpperCase()).join(" +++ ")+" +++ MOMENTS > MONEY +++ MAY GOD PROTECT EVERYONE +++";
+ if(sound)speak();
 }
-function nextStory(manual){i=(i+1)%stories.length;show()}
-function speak(text){
+function nextStory(){i=(i+1)%stories.length;show()}
+function speak(){
+ let s=stories[i%stories.length];
  speechSynthesis.cancel();
- let u=new SpeechSynthesisUtterance("Breaking happy news. "+text);
- u.rate=.96;u.pitch=1.15;
+ let u=new SpeechSynthesisUtterance("Breaking happy news. "+s.t+". "+(s.x||""));
+ u.rate=.95;u.pitch=1.12;
  u.onstart=()=>stage.classList.add("talking");
  u.onend=u.onerror=()=>stage.classList.remove("talking");
  speechSynthesis.speak(u);
 }
-function talkNow(){if(!sound)toggleSound();else speak(stories[i%stories.length].t)}
+function talkNow(){if(!sound)toggleSound();else speak()}
 function toggleSound(){
  sound=!sound;
  soundBtn.textContent=sound?"🔇 SOUND OFF":"🔊 TURN SOUND ON";
- if(sound)speak("Welcome to Lemon News Network. Only good news here. "+stories[i%stories.length].t);
+ if(sound){let u=new SpeechSynthesisUtterance("Welcome to Lemon News Network. Only good news here.");u.pitch=1.12;u.onend=()=>{if(sound)speak()};speechSynthesis.speak(u)}
  else{speechSynthesis.cancel();stage.classList.remove("talking")}
 }
 async function loadNews(){
@@ -108,8 +133,8 @@ async function loadNews(){
    let r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url));
    let j=await r.json();
    (j.items||[]).forEach(x=>{
-     let t=(x.title||"").replace(/<[^>]+>/g,"").trim();
-     if(t&&!bad.test(t))found.push({t:t,s:name,d:new Date(x.pubDate).toLocaleDateString()});
+     let t=clean(x.title),sum=clean(x.description||x.content).slice(0,320);
+     if(t&&!bad.test(t))found.push({t:t,x:sum,s:name,u:x.link,d:new Date(x.pubDate).toLocaleDateString(),img:x.thumbnail||(x.enclosure&&x.enclosure.link)||""});
    });
   }catch(e){}
  }
@@ -119,13 +144,11 @@ async function loadNews(){
 function tickClock(){
  let n=new Date();
  clock.textContent=n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
- let diff=new Date("2027-01-01T00:00:00")-n;
- if(diff<0)diff=0;
- let d=Math.floor(diff/864e5),h=Math.floor(diff/36e5)%24,m=Math.floor(diff/6e4)%60,s=Math.floor(diff/1e3)%60;
- count.textContent=d+"d "+h+"h "+m+"m "+s+"s";
+ let diff=Math.max(0,new Date("2027-01-01T00:00:00")-n);
+ count.textContent=Math.floor(diff/864e5)+"d "+(Math.floor(diff/36e5)%24)+"h "+(Math.floor(diff/6e4)%60)+"m "+(Math.floor(diff/1e3)%60)+"s";
 }
 show();loadNews();tickClock();
 setInterval(tickClock,1000);
-setInterval(()=>nextStory(false),18000);
+setInterval(nextStory,35000);
 setInterval(loadNews,300000);
 </script></body></html>
