@@ -1,1 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LNN - Lemon News Network</title>
+<style>
+*{margin:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{background:#111;color:#fff;overflow-x:hidden}
+.top{background:#000;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:4px solid #ffd400}
+.logo{font-size:34px;font-weight:900;color:#ffd400}.logo span{color:#fff;font-size:15px;display:block;letter-spacing:2px}
+.live{background:#e60000;padding:8px 14px;font-weight:900;border-radius:6px;animation:p 1s infinite}
+@keyframes p{50%{opacity:.45}}
+#clock{font-weight:700;text-align:right}
+.main{display:grid;grid-template-columns:1fr 320px;gap:14px;padding:14px}
+@media(max-width:800px){.main{grid-template-columns:1fr}}
+.stage{background:linear-gradient(160deg,#3a2f00,#191919 60%);border:3px solid #ffd400;border-radius:16px;padding:18px;text-align:center;position:relative;overflow:hidden}
+.stage:before{content:"LEMON NEWS NETWORK";position:absolute;top:12px;left:0;right:0;color:#ffffff22;font-weight:900;font-size:34px;letter-spacing:3px}
+#lemon{width:230px;max-width:65vw;cursor:pointer;position:relative;z-index:2;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-1deg)}}
+#mouth{transition:.08s;transform-origin:center}
+.talking #mouth{animation:talk .18s infinite alternate}
+@keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+.breaking{background:#e60000;font-weight:900;padding:9px;font-size:20px;border-radius:8px;margin:12px 0;position:relative;z-index:2}
+#headline{font-size:clamp(24px,4vw,42px);line-height:1.15;font-weight:900;min-height:100px;position:relative;z-index:2}
+#meta{color:#ffd400;font-weight:700;margin:12px}
+button{background:#ffd400;border:0;padding:14px 20px;font-size:17px;font-weight:900;border-radius:999px;cursor:pointer;margin:5px}
+button.alt{background:#fff}
+.side{display:flex;flex-direction:column;gap:14px}
+.box{background:#1d1d1d;border:2px solid #ffd400;border-radius:14px;padding:14px}
+.box h3{color:#ffd400;margin-bottom:10px}
+.box li{margin:0 0 10px 18px;line-height:1.35}
+.big{font-size:28px;font-weight:900;color:#ffd400}
+.ticker{background:#ffd400;color:#000;font-weight:900;overflow:hidden;white-space:nowrap;padding:12px 0;font-size:18px}
+#tick{display:inline-block;padding-left:100%;animation:tick 38s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.foot{text-align:center;padding:14px;color:#ccc;font-weight:700}
+a{color:#ffd400}
+</style></head><body>
+<div class="top"><div class="logo">🍋 LNN<span>LEMON NEWS NETWORK</span></div>
+<div><div class="live">● LIVE</div><div id="clock"></div></div></div>
 
+<div class="main">
+<section class="stage" id="stage">
+<svg id="lemon" viewBox="0 0 300 300" onclick="talkNow()">
+<ellipse cx="150" cy="165" rx="105" ry="120" fill="#ffd400" stroke="#c79a00" stroke-width="6"/>
+<path d="M150 48 Q175 5 225 18 Q205 62 155 58" fill="#2eaa3e"/>
+<rect x="58" y="105" width="78" height="48" rx="18" fill="#111"/><rect x="164" y="105" width="78" height="48" rx="18" fill="#111"/>
+<rect x="132" y="120" width="36" height="10" fill="#111"/><path d="M58 118 L30 100 M242 118 L270 100" stroke="#111" stroke-width="10"/>
+<path d="M72 116 L112 116 M178 116 L218 116" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+<ellipse id="mouth" cx="150" cy="218" rx="34" ry="18" fill="#7a3b00"/>
+<path d="M112 205 Q150 242 188 205" fill="none" stroke="#7a3b00" stroke-width="7" stroke-linecap="round"/>
+<circle cx="92" cy="190" r="14" fill="#ffb84d" opacity=".8"/><circle cx="208" cy="190" r="14" fill="#ffb84d" opacity=".8"/>
+</svg>
+<div class="breaking">BREAKING HAPPY NEWS</div>
+<div id="headline">Loading today's good news...</div>
+<div id="meta">LNN Studio</div>
+<button id="soundBtn" onclick="toggleSound()">🔊 TURN SOUND ON</button>
+<button class="alt" onclick="nextStory(true)">NEXT STORY ➜</button>
+</section>
+
+<aside class="side">
+<div class="box"><h3>☀️ LEMON WEATHER</h3><div class="big">100% MOMENTS</div><p>Chance of a good moment today if you look for one.</p></div>
+<div class="box"><h3>⏳ COUNTDOWN TO 2027</h3><div class="big" id="count">--</div><p>Don't wait for 2027. Make the change today.</p></div>
+<div class="box"><h3>📈 HAPPY MARKETS</h3><p>SMILES <b style="color:#4dff6a">+12%</b><br>KINDNESS <b style="color:#4dff6a">+8%</b><br>GREED <b style="color:#ff5555">-99%</b><br><b>MOMENTS &gt; MONEY</b></p></div>
+<div class="box"><h3>🔥 TRENDING HAPPY</h3><ol id="trend"></ol></div>
+<div class="box"><h3>🎮 PLAY</h3><p><a href="flappy-play.html">Play Flappy Lemon</a></p></div>
+</aside></div>
+
+<div class="ticker"><div id="tick">🍋 LNN LIVE +++ ONLY GOOD NEWS +++ NO WARS +++ NO GREED +++ MOMENTS &gt; MONEY +++ MAY GOD PROTECT EVERYONE +++</div></div>
+<div class="foot">LNN 🍋 Live happy moments, 24/7. Tap the lemon and he talks.</div>
+
+<script>
+let stories=[
+{t:"Stranger pays for a whole family's shopping and walks away smiling",s:"Lemon Moments"},
+{t:"2026 was the year of wars and greed. 2027 will be the year of people and kindness",s:"LNN Studio"},
+{t:"Small moments beat big money, every single day",s:"Lemon Moments"},
+{t:"Someone, somewhere, is having the best day of their life today",s:"LNN Studio"}];
+let i=0,sound=false;
+const bad=/war|kill|dead|death|crash|attack|bomb|shoot|murder|scam|fraud|abuse|terror|violence|disease|cancer|arrest|prison/i;
+function show(){
+ let s=stories[i%stories.length];
+ headline.textContent=s.t;
+ meta.textContent="Source: "+s.s+(s.d?" • "+s.d:"");
+ trend.innerHTML=stories.slice(0,5).map(x=>"<li>"+x.t+"</li>").join("");
+ tick.textContent="🍋 LNN LIVE +++ "+stories.map(x=>x.t.toUpperCase()).join(" +++ ")+" +++ MOMENTS > MONEY +++";
+ if(sound)speak(s.t);
+}
+function nextStory(manual){i=(i+1)%stories.length;show()}
+function speak(text){
+ speechSynthesis.cancel();
+ let u=new SpeechSynthesisUtterance("Breaking happy news. "+text);
+ u.rate=.96;u.pitch=1.15;
+ u.onstart=()=>stage.classList.add("talking");
+ u.onend=u.onerror=()=>stage.classList.remove("talking");
+ speechSynthesis.speak(u);
+}
+function talkNow(){if(!sound)toggleSound();else speak(stories[i%stories.length].t)}
+function toggleSound(){
+ sound=!sound;
+ soundBtn.textContent=sound?"🔇 SOUND OFF":"🔊 TURN SOUND ON";
+ if(sound)speak("Welcome to Lemon News Network. Only good news here. "+stories[i%stories.length].t);
+ else{speechSynthesis.cancel();stage.classList.remove("talking")}
+}
+async function loadNews(){
+ const feeds=[["Good News Network","https://www.goodnewsnetwork.org/feed/"],["Positive News","https://www.positive.news/feed/"]];
+ let found=[];
+ for(let [name,url] of feeds){
+  try{
+   let r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url));
+   let j=await r.json();
+   (j.items||[]).forEach(x=>{
+     let t=(x.title||"").replace(/<[^>]+>/g,"").trim();
+     if(t&&!bad.test(t))found.push({t:t,s:name,d:new Date(x.pubDate).toLocaleDateString()});
+   });
+  }catch(e){}
+ }
+ if(found.length)stories=found.concat(stories);
+ i=0;show();
+}
+function tickClock(){
+ let n=new Date();
+ clock.textContent=n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+ let diff=new Date("2027-01-01T00:00:00")-n;
+ if(diff<0)diff=0;
+ let d=Math.floor(diff/864e5),h=Math.floor(diff/36e5)%24,m=Math.floor(diff/6e4)%60,s=Math.floor(diff/1e3)%60;
+ count.textContent=d+"d "+h+"h "+m+"m "+s+"s";
+}
+show();loadNews();tickClock();
+setInterval(tickClock,1000);
+setInterval(()=>nextStory(false),18000);
+setInterval(loadNews,300000);
+</script></body></html>
