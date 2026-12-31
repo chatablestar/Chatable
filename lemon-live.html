@@ -39,6 +39,9 @@ button.alt{background:#fff}.readbtn{background:#e60000;color:#fff}
 .box li{margin:0 0 13px 20px;line-height:1.4}
 .box li a{color:#fff;text-decoration:none;font-weight:700}
 .big{font-size:32px;font-weight:900}
+.vidwrap{position:relative;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden}
+#vid{position:absolute;inset:0;width:100%;height:100%;border:0}
+#vidTitle{margin:12px 0;font-weight:700;line-height:1.4}
 .foot{text-align:center;padding:8px 16px 26px;color:#9fb0e8;font-weight:700;line-height:1.6}
 .foot a{color:#ffd400}
 </style></head><body>
@@ -91,6 +94,14 @@ button.alt{background:#fff}.readbtn{background:#e60000;color:#fff}
 <button class="alt" onclick="nextStory()">Next ➜</button>
 <a class="readbtn" id="readBtn" href="#" target="_blank" rel="noopener">Read story</a>
 <button class="alt" onclick="getWeather()">📍 My weather</button>
+</div>
+
+<div class="box">
+<h3>🎬 HAPPY MOMENT VIDEO</h3>
+<div class="vidwrap"><iframe id="vid" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p id="vidTitle"></p>
+<button onclick="playVid()">▶ Play</button>
+<button class="alt" onclick="nextVid()">Next video ➜</button>
 </div>
 
 <div class="ticker"><span id="tick"></span></div>
@@ -159,6 +170,19 @@ async function loadNews(){
  if(found.length)stories=found.concat(stories);
  i=0;show();
 }
+const vids=[
+{id:"kAOm3APJopM",t:"❤️ Son surprises his parents by paying off their house"},
+{id:"kP5lzEKcCX8",t:"🐶 Dog recognises her dad after 2 years in a shelter"},
+{id:"wbH0bkQJDsc",t:"🐶 Reunited after 19 months, she knew them by scent"},
+{id:"ogrFdDuR0MY",t:"👶 Grandpa lights up meeting his great-granddaughter"},
+{id:"I1ouTj1BQec",t:"🐕 Top dogs of the week"}];
+let vi=0;
+function loadVid(auto){
+ vidTitle.textContent=vids[vi].t+" ("+(vi+1)+"/"+vids.length+")";
+ vid.src="https://www.youtube-nocookie.com/embed/"+vids[vi].id+"?rel=0&playsinline=1"+(auto?"&autoplay=1":"");
+}
+function playVid(){speechSynthesis.cancel();loadVid(true)}
+function nextVid(){vi=(vi+1)%vids.length;loadVid(true)}
 const codes={0:"Clear sky ☀️",1:"Mostly clear 🌤️",2:"Partly cloudy ⛅",3:"Overcast ☁️",45:"Foggy 🌫️",48:"Foggy 🌫️",51:"Light drizzle 🌦️",53:"Drizzle 🌦️",55:"Drizzle 🌦️",61:"Light rain 🌧️",63:"Rain 🌧️",65:"Heavy rain 🌧️",71:"Light snow ❄️",73:"Snow ❄️",75:"Heavy snow ❄️",80:"Showers 🌦️",81:"Showers 🌦️",82:"Heavy showers 🌧️",95:"Thunderstorm ⛈️"};
 function getWeather(){
  wxTemp.textContent="Finding you...";
@@ -180,7 +204,7 @@ function tickClock(){
  let diff=Math.max(0,new Date("2027-01-01T00:00:00")-new Date());
  count.textContent=Math.floor(diff/36e5)+"h "+(Math.floor(diff/6e4)%60)+"m "+(Math.floor(diff/1e3)%60)+"s";
 }
-show();loadNews();tickClock();
+show();loadNews();loadVid(false);tickClock();
 setInterval(tickClock,1000);
 setInterval(()=>{i=(i+1)%stories.length;show()},45000);
 setInterval(loadNews,300000);
